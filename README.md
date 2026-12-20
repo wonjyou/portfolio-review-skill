@@ -4,7 +4,7 @@ A Claude Code skill that conducts comprehensive design portfolio reviews from a 
 
 ## What it does
 
-When triggered, this skill opens with two clarifying questions (goal and scope), then evaluates the portfolio and produces a structured annotated report with severity-coded issues and a prioritized action plan. Reports can be exported as a self-contained HTML file.
+When triggered, this skill asks a few quick questions (your goal, the scope of the review, the output format, and whether you want annotated screenshots), then evaluates the portfolio and produces a structured annotated report with severity-coded issues and a prioritized action plan. Reports can be exported as a self-contained HTML file, and for live portfolio sites the major issues can be marked directly on screenshots of your pages.
 
 ## Triggers
 
@@ -88,7 +88,15 @@ Claude evaluates positioning coherence, specialization clarity, and whether the 
 
 > "Review my portfolio at https://yourname.com and export the report as an HTML file I can share with my mentor."
 
-Claude runs the full review and writes a self-contained `.html` file with styled severity badges, a collapsible issue log, and checklist rendering.
+Claude runs the full review and writes a self-contained `.html` file with styled severity badges, a color-coded issue log, and checklist rendering.
+
+---
+
+### Show me where the problems are
+
+> "Review https://yourname.com for mid-level product roles and include annotated screenshots of the biggest issues."
+
+Claude opens each page in a headless browser and marks every 🔴 Critical and 🟡 Major issue right on the page: a colored box around the problem and a short numbered label that matches the Issue Log. Missing elements (a resume link, an outcomes section) get a dashed box where they should be. The figures are added to the report and saved as images in a `portfolio-review-[name]-screenshots/` folder.
 
 ---
 
@@ -102,37 +110,48 @@ Claude evaluates the About page against the who/what/strengths/impact checklist 
 
 ## Installation
 
-### Manual (local)
+In Claude Code, add this repository as a plugin marketplace and install the plugin:
 
-The plugin structure is already in place. To install manually, copy the plugin cache entry and register it:
-
-```bash
-# 1. Copy to plugin cache
-mkdir -p ~/.claude/plugins/cache/portfolio-review-skill/portfolio-review/1.0.0
-cp -r .claude .claude-plugin README.md CLAUDE.md \
-  ~/.claude/plugins/cache/portfolio-review-skill/portfolio-review/1.0.0/
-
-# 2. Add to ~/.claude/settings.json under "enabledPlugins":
-#    "portfolio-review@portfolio-review-skill": true
-
-# 3. Add to ~/.claude/plugins/installed_plugins.json under "plugins":
-#    "portfolio-review@portfolio-review-skill": [{ "scope": "user", "installPath": "...", "version": "1.0.0" }]
+```
+/plugin marketplace add wonjyou/portfolio-review-skill
+/plugin install portfolio-review@portfolio-review-skill
 ```
 
-Then start a new Claude Code session — the skill will be available immediately.
+On Claude Code 2.1.275 or later you can do it in one step:
+
+```
+/plugin install portfolio-review --marketplace wonjyou/portfolio-review-skill
+```
+
+Start a new session and the skill is ready. Share a portfolio link or PDF and ask for a review.
+
+### Local development
+
+To try changes from a local clone, add the folder as a marketplace instead:
+
+```
+/plugin marketplace add /path/to/portfolio-review-skill
+/plugin install portfolio-review@portfolio-review-skill
+```
+
+### Requirements for annotated screenshots
+
+Screenshots are optional and only work for live portfolio sites (not PDFs). They need:
+
+- **Node.js 18 or later**
+- **Internet access** to download [Playwright](https://playwright.dev) and its Chromium browser. Claude installs these into a temporary folder the first time you ask for screenshots.
+
+Pages behind a password, a login, or bot protection can't be captured. Claude skips them, keeps the written feedback, and tells you which pages were skipped.
 
 ## Repository structure
 
 ```
-portfolio-review/
-├── .claude/
-│   └── skills/
-│       └── portfolio-review/
-│           └── SKILL.md          # The skill definition
+portfolio-review-skill/
 ├── .claude-plugin/
 │   ├── marketplace.json          # Plugin marketplace manifest
-│   └── plugin.json               # Plugin metadata and skill paths
-├── CLAUDE.md                     # Guidance for Claude Code
+│   └── plugin.json               # Plugin metadata; loads the skill from the repo root
+├── example/                      # Sample review report (PDF)
+├── CLAUDE.md                     # Guidance for Claude Code when editing the skill
 ├── README.md                     # This file
-└── SKILL.md                      # Canonical source (kept in sync with .claude/skills/)
+└── SKILL.md                      # The skill definition
 ```
