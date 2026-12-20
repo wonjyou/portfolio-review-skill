@@ -17,7 +17,8 @@ The skill lives entirely in `SKILL.md`, which follows the superpowers frontmatte
 3. **Step 2 — Level calibration**: Apply a 5-level rubric (junior → director) across 5 dimensions
 4. **Step 3 — Evaluation**: Score 7 dimensions with severity codes (🔴 Critical / 🟡 Major / 🟢 Minor)
 5. **Step 4 — Report generation**: Output a fixed-format annotated report with issue log, section analysis, level assessment, and hiring manager verdict
-6. **Step 5 — Delivery notes + edge cases**: Behavior for password-protected, Dribbble-only, too many/few pieces, student portfolios
+6. **Step 4C — Annotated screenshots (optional)**: Playwright script that draws numbered severity marks (🔴/🟡 only) into the live page and screenshots them; numbers match Issue Log #
+7. **Step 5 — Delivery notes + edge cases**: Behavior for password-protected, Dribbble-only, too many/few pieces, student portfolios
 
 ## Evaluated Dimensions (3A–3G)
 

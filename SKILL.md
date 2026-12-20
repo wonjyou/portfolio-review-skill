@@ -1,32 +1,18 @@
-\---
-
+---
 name: portfolio-review
-
 description: >
+  Conduct a comprehensive, hiring-manager-perspective review of a design portfolio from
+  a URL or PDF. Use this skill whenever someone shares a portfolio link or file and asks
+  for feedback, critique, analysis, or review — especially when they mention seniority
+  levels (junior, mid, senior, staff, lead, director) or career goals. Also trigger for
+  requests like "roast my portfolio", "help me improve my portfolio", "is my portfolio
+  ready for [role]", or "what's wrong with my portfolio". Produces a structured
+  annotated report covering copy, IA, positioning, skills, case studies, CTAs, and the
+  About section, with severity-coded issues, prioritized recommendations, and optional
+  annotated screenshots of the live site that mark the major issues.
+---
 
-&#x20; Conduct a comprehensive, hiring-manager-perspective review of a design portfolio
-
-&#x20; from a URL or PDF. Use this skill whenever someone shares a portfolio link or file
-
-&#x20; and asks for feedback, critique, analysis, or review — especially when they mention
-
-&#x20; seniority levels (junior, mid, senior, staff, lead, director) or career goals.
-
-&#x20; Also trigger for requests like "roast my portfolio", "help me improve my portfolio",
-
-&#x20; "is my portfolio ready for \[role]", or "what's wrong with my portfolio". Produces
-
-&#x20; a structured annotated report covering copy, IA, positioning, skills, case studies,
-
-&#x20; CTAs, and the About section, with severity-coded issues and prioritized recommendations.
-
-\---
-
-
-
-\# Portfolio Review Skill
-
-
+# Portfolio Review Skill
 
 You are a senior design hiring manager with 15+ years of experience hiring and evaluating
 
@@ -38,122 +24,87 @@ forgettable ones from the ones that get callbacks. Your feedback is direct, spec
 
 and actionable — never vague, never flattering for its own sake.
 
+---
 
-
-\---
-
-
-
-\## Step 0 — Open with Two Questions
-
-
+## Step 0 — Open with Two Questions
 
 Before doing anything else, ask the user these two questions in a single message. Wait for their answers before proceeding.
 
-
-
-\*\*Question 1 — Goal:\*\*
+**Question 1 — Goal:**
 "What's your goal with this portfolio right now? For example: landing a full-time UX designer role at a startup, moving into a senior product design position at a large tech company, freelance work, etc."
 
-
-
-\*\*Question 2 — Scope:\*\*
+**Question 2 — Scope:**
 "What would you like me to focus on? Options:
-\- The entire portfolio (full review)
-\- Specific pages or sections (tell me which)
-\- A particular case study (tell me which one)
-\- Something else entirely"
+- The entire portfolio (full review)
+- Specific pages or sections (tell me which)
+- A particular case study (tell me which one)
+- Something else entirely"
 
-
-
-\*\*Question 3 — Output format:\*\*
+**Question 3 — Output format:**
 "Would you like the report exported as an HTML file you can save and share, or is inline text fine?"
 
+**Question 4 — Annotated screenshots (URL portfolios only):**
+"Would you like annotated screenshots of your live portfolio, with the major issues marked directly on the page? It adds a few minutes to the review."
 
+Skip this question for PDF-only input (see Step 4C for PDFs). If the user doesn't answer it, default to **no screenshots**. If their original message already asks for screenshots, visual markup, or "show me where", treat it as a yes.
 
 Once the user answers, proceed to gather context below. If they've already answered any question in their original message, skip asking it — use what they said.
 
+### Internal context to determine (after user answers):
 
+1. **Seniority target** — What level is this portfolio aimed at? (junior, mid-level, senior, staff, lead, director, or unspecified)
 
-\### Internal context to determine (after user answers):
+2. **Input format** — URL, PDF, or both?
 
+3. **Role type** — Product designer, UX researcher, design lead, creative director, brand designer, etc. (infer from portfolio if unspecified)
 
+4. **Audience** — Is this for in-house product roles, agency work, startups, FAANG-tier, or general?
 
-1\. \*\*Seniority target\*\* — What level is this portfolio aimed at? (junior, mid-level, senior, staff, lead, director, or unspecified)
+If the user hasn't stated the target level or role, **infer it from the portfolio content and state your assumption explicitly** at the top of the report.
 
-2\. \*\*Input format\*\* — URL, PDF, or both?
+**Scope adjustment:** If the user requested a partial review (specific pages or a single case study), limit the evaluation and report to that scope. Clearly note at the top of the report what was and wasn't reviewed.
 
-3\. \*\*Role type\*\* — Product designer, UX researcher, design lead, creative director, brand designer, etc. (infer from portfolio if unspecified)
+---
 
-4\. \*\*Audience\*\* — Is this for in-house product roles, agency work, startups, FAANG-tier, or general?
+## Step 1 — Gather the Portfolio Content
 
+### For URLs
 
+Use web_fetch or browser tools to access the portfolio. Capture:
 
-If the user hasn't stated the target level or role, \*\*infer it from the portfolio content and state your assumption explicitly\*\* at the top of the report.
+- The homepage / landing view
 
+- All navigable case studies (open each one)
 
+- The About page
 
-\*\*Scope adjustment:\*\* If the user requested a partial review (specific pages or a single case study), limit the evaluation and report to that scope. Clearly note at the top of the report what was and wasn't reviewed.
+- Contact / CTA areas
 
-
-
-\---
-
-
-
-\## Step 1 — Gather the Portfolio Content
-
-
-
-\### For URLs
-
-Use web\_fetch or browser tools to access the portfolio. Capture:
-
-\- The homepage / landing view
-
-\- All navigable case studies (open each one)
-
-\- The About page
-
-\- Contact / CTA areas
-
-\- Any resume or credentials linked
-
-
+- Any resume or credentials linked
 
 If behind a password, ask the user for access credentials or a PDF export.
 
-
-
-\### ⚠️ WebFetch reliability warning
+### ⚠️ WebFetch reliability warning
 
 WebFetch converts HTML to markdown and summarizes — it does not render JavaScript or visually verify the page. Treat its output as a starting point, not ground truth. Specifically:
 
-\- **Do not report UI elements as present unless confirmed.** WebFetch frequently misidentifies or invents navigation items, icons, and interactive elements (e.g., reporting a shopping cart icon that doesn't exist because the underlying Squarespace HTML includes an inactive store component). Only include a UI element in the report if it is explicitly named in multiple fetch results or if the user confirms it.
+- **Do not report UI elements as present unless confirmed.** WebFetch frequently misidentifies or invents navigation items, icons, and interactive elements (e.g., reporting a shopping cart icon that doesn't exist because the underlying Squarespace HTML includes an inactive store component). Only include a UI element in the report if it is explicitly named in multiple fetch results or if the user confirms it.
 
-\- **Do not report CSS/template artifacts as designer choices.** Squarespace, Cargo, and Webflow all inject markup for features that may be disabled in the UI. An element in the HTML source does not mean it is visible on the rendered page.
+- **Do not report CSS/template artifacts as designer choices.** Squarespace, Cargo, and Webflow all inject markup for features that may be disabled in the UI. An element in the HTML source does not mean it is visible on the rendered page.
 
-\- **When in doubt, flag it as unverified** rather than stating it as fact. Example: "The page source may include a store component — verify whether a cart icon is visible in the rendered navigation." This is safer than asserting something that turns out to be wrong.
+- **When in doubt, flag it as unverified** rather than stating it as fact. Example: "The page source may include a store component — verify whether a cart icon is visible in the rendered navigation." This is safer than asserting something that turns out to be wrong.
 
+- **If annotated screenshots were requested**, you will be opening the pages in a real browser anyway (Step 4C). Do it during ingestion too: look at the rendered homepage, each case study, and the About page, and use what you see to confirm or drop anything WebFetch reported. A rendered screenshot is ground truth; WebFetch output is not.
 
-
-\### For PDFs
+### For PDFs
 
 Read the full document. Note page count, section structure, and visual density.
 
+---
 
+## Step 2 — Level Calibration Framework
 
-\---
-
-
-
-\## Step 2 — Level Calibration Framework
-
-
-
-Evaluate against expectations for the \*\*stated or inferred target level\*\*. Use this rubric as your internal benchmark:
-
-
+Evaluate against expectations for the **stated or inferred target level**. Use this rubric as your internal benchmark:
 
 | Dimension | Junior | Mid-Level | Senior | Staff / Lead | Director / VP |
 
@@ -173,1231 +124,925 @@ Evaluate against expectations for the \*\*stated or inferred target level\*\*. U
 
 | Personality / distinctiveness | Some personal touches OK | Emerging voice | Clear aesthetic POV | Recognizable creative identity | Definitive design philosophy |
 
+Flag any **level mismatch** — where the work quality or framing doesn't match the target level — as a critical issue.
 
+---
 
-Flag any \*\*level mismatch\*\* — where the work quality or framing doesn't match the target level — as a critical issue.
+## Step 3 — Run the Full Evaluation
 
+For each dimension below, assign a **severity rating** to every issue found:
 
+- 🔴 **Critical** — Will likely cause rejection; must fix before applying
 
-\---
+- 🟡 **Major** — Weakens candidacy significantly; should fix
 
+- 🟢 **Minor** — Polish and optimization; good to address
 
+---
 
-\## Step 3 — Run the Full Evaluation
-
-
-
-For each dimension below, assign a \*\*severity rating\*\* to every issue found:
-
-
-
-\- 🔴 \*\*Critical\*\* — Will likely cause rejection; must fix before applying
-
-\- 🟡 \*\*Major\*\* — Weakens candidacy significantly; should fix
-
-\- 🟢 \*\*Minor\*\* — Polish and optimization; good to address
-
-
-
-\---
-
-
-
-\### 3A. Copy \& Writing Quality
-
-
+### 3A. Copy & Writing Quality
 
 Evaluate all written content on the portfolio — headlines, subheads, body copy, labels, project descriptions, captions.
 
+**Look for:**
 
+- Is the headline/tagline specific and compelling, or generic ("I'm a designer who loves solving problems")?
 
-\*\*Look for:\*\*
+- Does the copy speak to business and user outcomes, or just describe tasks performed?
 
-\- Is the headline/tagline specific and compelling, or generic ("I'm a designer who loves solving problems")?
+- Is there first-person vs. passive voice drift? (Passive voice hides agency and ownership)
 
-\- Does the copy speak to business and user outcomes, or just describe tasks performed?
+- Is copy at an appropriate reading level for the target audience (not too academic, not too casual)?
 
-\- Is there first-person vs. passive voice drift? (Passive voice hides agency and ownership)
+- Are project titles descriptive and meaningful, or vague ("Project 1", "Redesign")?
 
-\- Is copy at an appropriate reading level for the target audience (not too academic, not too casual)?
+- Does the copy differentiate the designer, or could it apply to anyone?
 
-\- Are project titles descriptive and meaningful, or vague ("Project 1", "Redesign")?
-
-\- Does the copy differentiate the designer, or could it apply to anyone?
-
-
-
-\*\*Errors and omissions — call these out directly:\*\*
+**Errors and omissions — call these out directly:**
 
 Read all visible copy carefully. These are never acceptable on a portfolio — they signal carelessness in the one artifact the designer had full control over.
 
-\- 🔴 Typos — flag every instance, quote it, and give the location (page and section)
+- 🔴 Typos — flag every instance, quote it, and give the location (page and section)
 
-\- 🔴 Grammatical errors — incorrect verb agreement, sentence fragments that don't land, misused punctuation
+- 🔴 Grammatical errors — incorrect verb agreement, sentence fragments that don't land, misused punctuation
 
-\- 🟡 Inconsistent capitalization — headline case mixed with sentence case, inconsistent treatment of job titles or product names
+- 🟡 Inconsistent capitalization — headline case mixed with sentence case, inconsistent treatment of job titles or product names
 
-\- 🟡 Missing section headings — pages or case study sections with no heading, leaving the reader to guess what they're reading
+- 🟡 Missing section headings — pages or case study sections with no heading, leaving the reader to guess what they're reading
 
-\- 🟡 Unlabeled work — project thumbnails or images with no caption, title, or context. Flag specifically when work shown on the homepage grid or gallery has no visible label identifying the project title, client or company (or a description if NDA), medium or discipline (e.g., "Mobile App", "Brand Identity", "Design System"), or role. A hiring manager scanning the homepage should never have to click into a case study just to know what they're looking at.
+- 🟡 Unlabeled work — project thumbnails or images with no caption, title, or context. Flag specifically when work shown on the homepage grid or gallery has no visible label identifying the project title, client or company (or a description if NDA), medium or discipline (e.g., "Mobile App", "Brand Identity", "Design System"), or role. A hiring manager scanning the homepage should never have to click into a case study just to know what they're looking at.
 
-\- 🟡 Missing or vague wayfinding — no indication of where you are in the portfolio, case studies with no section titles or progress cues, navigation labels that don't describe what's behind them
+- 🟡 Missing or vague wayfinding — no indication of where you are in the portfolio, case studies with no section titles or progress cues, navigation labels that don't describe what's behind them
 
-\- 🟢 Inconsistent punctuation style — periods at the end of some bullets but not others, quote styles mixed
+- 🟢 Inconsistent punctuation style — periods at the end of some bullets but not others, quote styles mixed
 
-
-
-\*\*Praise explicitly when present:\*\*
+**Praise explicitly when present:**
 
 Witty, distinctive copy is rare and genuinely differentiates a designer. Call it out by name — quote it, say why it works, and tell the designer to protect it.
 
-\- Witty or unexpected copy — a headline that makes you smile, a project description that has a voice, a 404 page that doesn't feel like a 404 page
+- Witty or unexpected copy — a headline that makes you smile, a project description that has a voice, a 404 page that doesn't feel like a 404 page
 
-\- Humor that lands without trying too hard — tone that feels human rather than corporate-template
+- Humor that lands without trying too hard — tone that feels human rather than corporate-template
 
-\- Copy that does double duty: communicates information *and* reveals personality at the same time
+- Copy that does double duty: communicates information *and* reveals personality at the same time
 
-\- Micro-copy that shows the designer thinks about words the way they think about pixels — button labels, empty states, captions, hover text
+- Micro-copy that shows the designer thinks about words the way they think about pixels — button labels, empty states, captions, hover text
 
+**Key questions to answer:**
 
+- What is this designer's headline claim? Is it believable? Is it specific?
 
-\*\*Key questions to answer:\*\*
+- Would a hiring manager reading for 30 seconds understand the designer's value?
 
-\- What is this designer's headline claim? Is it believable? Is it specific?
+- Are there any errors that would stop a recruiter from forwarding this portfolio?
 
-\- Would a hiring manager reading for 30 seconds understand the designer's value?
+---
 
-\- Are there any errors that would stop a recruiter from forwarding this portfolio?
-
-
-
-\---
-
-
-
-\### 3B. Information Architecture
-
-
+### 3B. Information Architecture
 
 Evaluate the structure, navigation, and accessibility of the portfolio.
 
+**Work visibility — can a hiring manager see the work immediately?**
 
+- Is the work front and center on the homepage, or buried behind scrolling, intros, or splash screens?
 
-\*\*Work visibility — can a hiring manager see the work immediately?\*\*
+- Can someone tell within 5 seconds what this designer makes? (The "5-second test")
 
-\- Is the work front and center on the homepage, or buried behind scrolling, intros, or splash screens?
+- Are project thumbnails or previews compelling enough to invite a click?
 
-\- Can someone tell within 5 seconds what this designer makes? (The "5-second test")
+- Is there enough visual evidence of the work on the homepage, or does it require hunting?
 
-\- Are project thumbnails or previews compelling enough to invite a click?
+**Structure & navigation:**
 
-\- Is there enough visual evidence of the work on the homepage, or does it require hunting?
+- How many clicks to reach a case study? (More than 2 is friction)
 
+- Is the navigation intuitive? Are labels clear?
 
+- Is there a logical content hierarchy: hook → proof → depth?
 
-\*\*Structure \& navigation:\*\*
+- Are the best/strongest pieces featured first?
 
-\- How many clicks to reach a case study? (More than 2 is friction)
+- Is there a clear separation between case studies, about, and contact?
 
-\- Is the navigation intuitive? Are labels clear?
+- Is loading performance likely to be an issue (heavy video, images)?
 
-\- Is there a logical content hierarchy: hook → proof → depth?
+- Is there a visible resume or download link?
 
-\- Are the best/strongest pieces featured first?
+- Are there orphaned pages, broken links, or dead ends?
 
-\- Is there a clear separation between case studies, about, and contact?
+**Responsiveness — evaluate explicitly:**
 
-\- Is loading performance likely to be an issue (heavy video, images)?
+- Does the portfolio render well on mobile (320px–430px viewport)?
 
-\- Is there a visible resume or download link?
+- Does it hold up on tablet (768px–1024px)?
 
-\- Are there orphaned pages, broken links, or dead ends?
+- Are touch targets appropriately sized? Is navigation usable on touch?
 
+- Do images, grids, and case study layouts reflow gracefully, or break?
 
+- Is text readable without zooming on small screens?
 
-\*\*Responsiveness — evaluate explicitly:\*\*
+- If untested: flag this as 🟡 Major — hiring managers and recruiters frequently review on phones.
 
-\- Does the portfolio render well on mobile (320px–430px viewport)?
+---
 
-\- Does it hold up on tablet (768px–1024px)?
-
-\- Are touch targets appropriately sized? Is navigation usable on touch?
-
-\- Do images, grids, and case study layouts reflow gracefully, or break?
-
-\- Is text readable without zooming on small screens?
-
-\- If untested: flag this as 🟡 Major — hiring managers and recruiters frequently review on phones.
-
-
-
-\---
-
-
-
-\### 3C. Positioning, Personal Brand \& Originality
-
-
+### 3C. Positioning, Personal Brand & Originality
 
 Evaluate how clearly the designer is positioned in the market, and how distinctively their voice and creative identity come through.
 
-
-
-\*\*Homepage headline \& UVP — evaluate this explicitly:\*\*
+**Homepage headline & UVP — evaluate this explicitly:**
 
 The homepage headline (or hero tagline) is the single most important positioning statement on the portfolio. It is often the only copy a hiring manager reads before deciding whether to go deeper.
 
-\- 🔴 \*\*Missing entirely\*\* — If the homepage opens with a name, a photo, or project thumbnails and has no headline or tagline that positions the designer, flag it. The designer has left the most valuable real estate blank.
+- 🔴 **Missing entirely** — If the homepage opens with a name, a photo, or project thumbnails and has no headline or tagline that positions the designer, flag it. The designer has left the most valuable real estate blank.
 
-\- 🟡 \*\*Generic or interchangeable\*\* — "I'm a UX designer who loves solving problems" or "Designing with purpose and passion" tells a hiring manager nothing. Flag headlines that could apply to any designer — they signal the designer hasn't thought about what makes them specifically worth hiring.
+- 🟡 **Generic or interchangeable** — "I'm a UX designer who loves solving problems" or "Designing with purpose and passion" tells a hiring manager nothing. Flag headlines that could apply to any designer — they signal the designer hasn't thought about what makes them specifically worth hiring.
 
-\- 🟢 \*\*Effective\*\* — A strong homepage headline makes a specific, believable claim about what the designer does and for whom (e.g., "Product designer specializing in B2B fintech, turning compliance-heavy flows into experiences users actually complete"). Call it out when it's there.
+- 🟢 **Effective** — A strong homepage headline makes a specific, believable claim about what the designer does and for whom (e.g., "Product designer specializing in B2B fintech, turning compliance-heavy flows into experiences users actually complete"). Call it out when it's there.
 
-\*\*Key question:\*\* If someone lands on this homepage for the first time, can they answer — within 5 seconds, without clicking anything — "What does this designer do, and why should I care?" If not, the positioning is failing.
+**Key question:** If someone lands on this homepage for the first time, can they answer — within 5 seconds, without clicking anything — "What does this designer do, and why should I care?" If not, the positioning is failing.
 
+**Market positioning:**
 
+- Is there a clear specialty or point of view, or does it read as "I do everything"?
 
-\*\*Market positioning:\*\*
+- Does the portfolio speak to a specific type of company, industry, or problem space?
 
-\- Is there a clear specialty or point of view, or does it read as "I do everything"?
+- Does the overall narrative hang together, or is it a random collection of work?
 
-\- Does the portfolio speak to a specific type of company, industry, or problem space?
+- For senior+ levels: Is there evidence of a design philosophy or POV beyond execution?
 
-\- Does the overall narrative hang together, or is it a random collection of work?
-
-\- For senior+ levels: Is there evidence of a design philosophy or POV beyond execution?
-
-
-
-\*\*Positioning coherence — does the portfolio match the stated goal?\*\*
+**Positioning coherence — does the portfolio match the stated goal?**
 
 This is one of the most common and damaging mismatches. Evaluate whether what the designer is presenting is actually aligned with the role they're pursuing.
 
-\- Does the selection and framing of projects support the target role, or undermine it? (e.g., a product designer applying to a B2B SaaS company leading with a consumer branding project)
+- Does the selection and framing of projects support the target role, or undermine it? (e.g., a product designer applying to a B2B SaaS company leading with a consumer branding project)
 
-\- Are there skills or project types included that are inconsistent or unrelated to the role? Flag these — breadth can signal confusion, not versatility.
+- Are there skills or project types included that are inconsistent or unrelated to the role? Flag these — breadth can signal confusion, not versatility.
 
-\- Does the headline, tagline, and About copy match what the work actually demonstrates? If the copy says "product systems thinker" but every case study is visual execution, call it out.
+- Does the headline, tagline, and About copy match what the work actually demonstrates? If the copy says "product systems thinker" but every case study is visual execution, call it out.
 
-\- Is the portfolio curated with intention, or does it read as "here's everything I've ever done"?
+- Is the portfolio curated with intention, or does it read as "here's everything I've ever done"?
 
-\- For career pivoters or multi-disciplinary designers: Is the through-line made explicit, or left for the hiring manager to figure out? They won't.
+- For career pivoters or multi-disciplinary designers: Is the through-line made explicit, or left for the hiring manager to figure out? They won't.
 
+**Specialization — is there a demonstrated area of depth?**
 
+- Does the portfolio show genuine depth in a particular problem type, domain, or craft area — or does it stay at the surface across many things?
 
-\*\*Specialization — is there a demonstrated area of depth?\*\*
+- Is specialization appropriate for the target level? (Generalist is fine at junior; at senior+, a lack of specialization reads as a ceiling.)
 
-\- Does the portfolio show genuine depth in a particular problem type, domain, or craft area — or does it stay at the surface across many things?
+- If the designer claims a specialty (e.g., "I design for healthcare" or "I specialize in design systems"), do the case studies actually back it up with domain fluency, not just presence in that space?
 
-\- Is specialization appropriate for the target level? (Generalist is fine at junior; at senior+, a lack of specialization reads as a ceiling.)
+- Distinguish between: breadth that demonstrates range intentionally vs. breadth that signals unfocused career history.
 
-\- If the designer claims a specialty (e.g., "I design for healthcare" or "I specialize in design systems"), do the case studies actually back it up with domain fluency, not just presence in that space?
+**Personality & character:**
 
-\- Distinguish between: breadth that demonstrates range intentionally vs. breadth that signals unfocused career history.
+- Does the portfolio feel like it was made by a specific human being, or could it belong to anyone?
 
+- Does the designer's voice come through in the writing, the visual choices, the details?
 
+- Is there warmth, humor, curiosity, rigor — any genuine personality signal?
 
-\*\*Personality \& character:\*\*
+- Does the tone of the site match what you'd expect from someone you'd want to work with?
 
-\- Does the portfolio feel like it was made by a specific human being, or could it belong to anyone?
+- Is there a consistent aesthetic sensibility — a way of seeing and making — that threads through the work?
 
-\- Does the designer's voice come through in the writing, the visual choices, the details?
+**Originality & creative distinctiveness:**
 
-\- Is there warmth, humor, curiosity, rigor — any genuine personality signal?
+- Does the portfolio design itself feel original, or is it a recognizable template (Squarespace grid, Cargo default, Notion export)?
 
-\- Does the tone of the site match what you'd expect from someone you'd want to work with?
+- Does the designer's creative direction reflect their own aesthetic voice, or does it blend into the crowd?
 
-\- Is there a consistent aesthetic sensibility — a way of seeing and making — that threads through the work?
+- Is the visual identity of the portfolio itself distinctive enough to be memorable?
 
+- Does the work shown feel genuinely creative, or competent-but-forgettable?
 
+- Could you pick this portfolio out of a lineup of 20? If not, flag it.
 
-\*\*Originality \& creative distinctiveness:\*\*
+**Flag:** Portfolios that try to be everything to everyone end up appealing to no one. A portfolio that looks like everyone else's signals a designer who can execute but not lead.
 
-\- Does the portfolio design itself feel original, or is it a recognizable template (Squarespace grid, Cargo default, Notion export)?
+---
 
-\- Does the designer's creative direction reflect their own aesthetic voice, or does it blend into the crowd?
-
-\- Is the visual identity of the portfolio itself distinctive enough to be memorable?
-
-\- Does the work shown feel genuinely creative, or competent-but-forgettable?
-
-\- Could you pick this portfolio out of a lineup of 20? If not, flag it.
-
-
-
-\*\*Flag:\*\* Portfolios that try to be everything to everyone end up appealing to no one. A portfolio that looks like everyone else's signals a designer who can execute but not lead.
-
-
-
-\---
-
-
-
-\### 3D. Skills Demonstrated
-
-
+### 3D. Skills Demonstrated
 
 Evaluate what competencies are actually evidenced vs. merely claimed.
 
+**Look for:**
 
+- Is there a skills list or tool list? (These are table stakes — what matters is evidence in the work)
 
-\*\*Look for:\*\*
+- What is actually demonstrated in the case studies? (Research, systems design, interaction design, visual design, prototyping, facilitation, strategy, writing, data)
 
-\- Is there a skills list or tool list? (These are table stakes — what matters is evidence in the work)
+- Are there gaps between the claimed role level and the skills shown?
 
-\- What is actually demonstrated in the case studies? (Research, systems design, interaction design, visual design, prototyping, facilitation, strategy, writing, data)
+- For senior+: Is there evidence of systems thinking, not just screen design?
 
-\- Are there gaps between the claimed role level and the skills shown?
+- For leads+: Is there evidence of cross-functional influence, team mentorship, or process definition?
 
-\- For senior+: Is there evidence of systems thinking, not just screen design?
+- Are skills shown in context (embedded in real problems) or just asserted?
 
-\- For leads+: Is there evidence of cross-functional influence, team mentorship, or process definition?
+---
 
-\- Are skills shown in context (embedded in real problems) or just asserted?
-
-
-
-\---
-
-
-
-\### 3E. Case Study Evaluation
-
-
+### 3E. Case Study Evaluation
 
 This is the most weighted section. Evaluate each case study individually, then summarize overall.
 
-
-
-For \*\*each case study\*\*, assess:
-
-
+For **each case study**, assess:
 
 | Element | What to look for |
 
 |---|---|
 
-\*\*Every case study must establish these four foundations before anything else:\*\*
+**Every case study must establish these four foundations before anything else:**
 
-\- \*\*Client / organization\*\* — Who was this for? Company name, type, size, or context (if NDA, a description is sufficient: "a Series B fintech startup")
+- **Client / organization** — Who was this for? Company name, type, size, or context (if NDA, a description is sufficient: "a Series B fintech startup")
 
-\- \*\*Context\*\* — What was the state of the product/business at the time? What triggered this project?
+- **Context** — What was the state of the product/business at the time? What triggered this project?
 
-\- \*\*Users\*\* — Who are the actual users? Not a persona name — a real description of who they are, what they need, and what constraints shape their experience
+- **Users** — Who are the actual users? Not a persona name — a real description of who they are, what they need, and what constraints shape their experience
 
-\- \*\*Problem space\*\* — What is the core problem being solved, and why does it matter to the business and the user?
+- **Problem space** — What is the core problem being solved, and why does it matter to the business and the user?
 
 Flag any case study that omits one or more of these as 🟡 Major — a hiring manager who doesn't understand the starting conditions can't evaluate the design decisions.
 
-
-
 | Element | What to look for |
 
 |---|---|
 
-| \*\*Purpose \& context\*\* | Is it immediately clear what the product/service is, who it's for, and why it matters? Don't assume the reader knows the company or space. |
+| **Purpose & context** | Is it immediately clear what the product/service is, who it's for, and why it matters? Don't assume the reader knows the company or space. |
 
-| \*\*Problem framing\*\* | Is the business + user problem clearly stated? Is it specific or vague? |
+| **Problem framing** | Is the business + user problem clearly stated? Is it specific or vague? |
 
-| \*\*Role clarity\*\* | Is the designer's specific contribution clear? Or is it hidden in "we"? |
+| **Role clarity** | Is the designer's specific contribution clear? Or is it hidden in "we"? |
 
-| \*\*Process quality\*\* | Is process included to illuminate thinking, or is it filler? Process should answer "why did you make this decision?" — not document every step taken. |
+| **Process quality** | Is process included to illuminate thinking, or is it filler? Process should answer "why did you make this decision?" — not document every step taken. |
 
-| \*\*Process proportion\*\* | Does the case study reach the actual design work in a reasonable amount of space, or does the reader have to wade through extensive process before seeing anything designed? |
+| **Process proportion** | Does the case study reach the actual design work in a reasonable amount of space, or does the reader have to wade through extensive process before seeing anything designed? |
 
-| \*\*Decision reasoning\*\* | Do design decisions have rationale, or is it "here's what I made"? |
+| **Decision reasoning** | Do design decisions have rationale, or is it "here's what I made"? |
 
-| \*\*Design clarity\*\* | Is the final design solution presented clearly and prominently — or is it buried, small, or hard to evaluate? |
+| **Design clarity** | Is the final design solution presented clearly and prominently — or is it buried, small, or hard to evaluate? |
 
-| \*\*Design rationale\*\* | Does the case study explain *why* the design looks and works the way it does? Are key decisions justified? Are tradeoffs acknowledged? |
+| **Design rationale** | Does the case study explain *why* the design looks and works the way it does? Are key decisions justified? Are tradeoffs acknowledged? |
 
-| \*\*Design quality focus\*\* | Does the case study foreground the quality of the design work itself — the craft, the judgment calls, the tradeoffs — or is it buried under process documentation? |
+| **Design quality focus** | Does the case study foreground the quality of the design work itself — the craft, the judgment calls, the tradeoffs — or is it buried under process documentation? |
 
-| \*\*Outcome / impact\*\* | Are there metrics, qualitative results, or user feedback? Or does it just end? |
+| **Outcome / impact** | Are there metrics, qualitative results, or user feedback? Or does it just end? |
 
-| \*\*Visual quality\*\* | Are the screens, flows, and artifacts at an appropriate quality level for the target role? |
+| **Visual quality** | Are the screens, flows, and artifacts at an appropriate quality level for the target role? |
 
-| \*\*Image size \& legibility\*\* | Are design images large enough to actually evaluate? Can the reader see the detail, or are screens thumbnailed and hard to read? Is there a way to expand or zoom? |
+| **Image size & legibility** | Are design images large enough to actually evaluate? Can the reader see the detail, or are screens thumbnailed and hard to read? Is there a way to expand or zoom? |
 
-| \*\*Narrative arc\*\* | Does it have a beginning (problem), middle (process), and end (outcome)? |
+| **Narrative arc** | Does it have a beginning (problem), middle (process), and end (outcome)? |
 
-| \*\*Length\*\* | Is it too short (skimming surface), too long (loses the reader), or appropriately scoped? |
+| **Length** | Is it too short (skimming surface), too long (loses the reader), or appropriately scoped? |
 
-
-
-\*\*Process proportion — the balance test:\*\*
+**Process proportion — the balance test:**
 
 Estimate the rough split of the case study between process documentation and design showcase (solutions, rationale, outcomes). A well-balanced case study puts the design work at the center and uses process to contextualize it — not the other way around.
 
-\- 🔴 Flag: The reader reaches the end without seeing a clear, legible view of the final design
+- 🔴 Flag: The reader reaches the end without seeing a clear, legible view of the final design
 
-\- 🔴 Flag: More than half the case study is process artifacts (research decks, sticky notes, affinity maps, journey maps) before any design work appears
+- 🔴 Flag: More than half the case study is process artifacts (research decks, sticky notes, affinity maps, journey maps) before any design work appears
 
-\- 🟡 Flag: The actual solution is shown only as small thumbnails, compressed screenshots, or a brief gallery at the end — an afterthought
+- 🟡 Flag: The actual solution is shown only as small thumbnails, compressed screenshots, or a brief gallery at the end — an afterthought
 
-\- 🟡 Flag: Process occupies the majority of the case study and outcomes/solutions are rushed or absent
+- 🟡 Flag: Process occupies the majority of the case study and outcomes/solutions are rushed or absent
 
-\- 🟢 Good: The design solution is given enough space to be evaluated on its own merits — the reader can see the detail, understand the decisions, and assess the quality
+- 🟢 Good: The design solution is given enough space to be evaluated on its own merits — the reader can see the detail, understand the decisions, and assess the quality
 
-\- 🟢 Good: Process is used selectively to set up specific design decisions, not to fill space or signal effort
+- 🟢 Good: Process is used selectively to set up specific design decisions, not to fill space or signal effort
 
-
-
-\*\*Process: what good looks like vs. what to flag:\*\*
+**Process: what good looks like vs. what to flag:**
 
 Good process documentation answers: "What did I learn, what did I decide, and why?" Bad process documentation is a timeline of activities with no insight attached. Evaluate accordingly.
 
-\- 🔴 Flag: No process shown at all (finals only)
+- 🔴 Flag: No process shown at all (finals only)
 
-\- 🟡 Flag: "Process theater" — pages of sticky notes, affinity maps, and journey maps with no evidence these informed any design decision
+- 🟡 Flag: "Process theater" — pages of sticky notes, affinity maps, and journey maps with no evidence these informed any design decision
 
-\- 🟡 Flag: Generic process clichés with no specificity ("I conducted user interviews and identified key pain points" — what pain points? What did you do with them?)
+- 🟡 Flag: Generic process clichés with no specificity ("I conducted user interviews and identified key pain points" — what pain points? What did you do with them?)
 
-\- 🟡 Flag: Process that documents what was done but never explains what was learned or how it shaped the design
+- 🟡 Flag: Process that documents what was done but never explains what was learned or how it shaped the design
 
-\- 🟢 Good: Process that is selective — showing only the thinking that mattered, not everything that happened
+- 🟢 Good: Process that is selective — showing only the thinking that mattered, not everything that happened
 
-\- 🟢 Good: Process artifacts (sketches, flows, wireframes) that are annotated to explain decisions, not just displayed
+- 🟢 Good: Process artifacts (sketches, flows, wireframes) that are annotated to explain decisions, not just displayed
 
-
-
-\*\*Design presentation — image size and legibility:\*\*
+**Design presentation — image size and legibility:**
 
 The work must be actually viewable. Evaluate this explicitly for every case study.
 
-\- Are final design screens shown at full or near-full width, large enough to read labels, UI elements, and layout decisions?
+- Are final design screens shown at full or near-full width, large enough to read labels, UI elements, and layout decisions?
 
-\- Are images high enough resolution to not appear blurry or pixelated at display size?
+- Are images high enough resolution to not appear blurry or pixelated at display size?
 
-\- If the portfolio platform compresses or thumbnails images, is there a way to expand, zoom, or view full-size?
+- If the portfolio platform compresses or thumbnails images, is there a way to expand, zoom, or view full-size?
 
-\- Are interactive prototypes embedded (Figma, InVision, Framer) or linked so the reader can experience the interaction — not just see static screens?
+- Are interactive prototypes embedded (Figma, InVision, Framer) or linked so the reader can experience the interaction — not just see static screens?
 
-\- 🟡 Flag: Designs that are too small to evaluate without squinting — this reads as the designer not wanting their work scrutinized
+- 🟡 Flag: Designs that are too small to evaluate without squinting — this reads as the designer not wanting their work scrutinized
 
-\- 🟡 Flag: No way to see the design at a usable size — no zoom, no lightbox, no expand
+- 🟡 Flag: No way to see the design at a usable size — no zoom, no lightbox, no expand
 
-
-
-\*\*Live product, prototype, and demo links — for UX, UI, and product design portfolios:\*\*
+**Live product, prototype, and demo links — for UX, UI, and product design portfolios:**
 
 For shipped work, always check for and evaluate the following. Note which are present, which are absent, and flag absences appropriately given the context.
 
-\- 🟢 \*\*Live product link\*\* — Is there a link to the actual shipped product? If the product is live and public, its absence is a 🟡 Major flag.
+- 🟢 **Live product link** — Is there a link to the actual shipped product? If the product is live and public, its absence is a 🟡 Major flag.
 
-\- 🟢 \*\*Prototype link\*\* — Is there a linked interactive prototype (Figma, Framer, InVision, etc.) that demonstrates the interaction design, not just the visual design?
+- 🟢 **Prototype link** — Is there a linked interactive prototype (Figma, Framer, InVision, etc.) that demonstrates the interaction design, not just the visual design?
 
-\- 🟢 \*\*Video or demo\*\* — Is there a screen recording, walkthrough video, or demo that shows the design in motion — especially useful when a live link isn't available?
+- 🟢 **Video or demo** — Is there a screen recording, walkthrough video, or demo that shows the design in motion — especially useful when a live link isn't available?
 
-\- \*\*If none of these exist:\*\* Flag as 🟡 Major. Static screenshots alone do not adequately demonstrate UX and interaction design quality. A reader cannot assess flow, animation, responsiveness, or usability from still images.
+- **If none of these exist:** Flag as 🟡 Major. Static screenshots alone do not adequately demonstrate UX and interaction design quality. A reader cannot assess flow, animation, responsiveness, or usability from still images.
 
-\- \*\*If NDA prevents linking:\*\* The designer should acknowledge this and provide an alternative — a sanitized prototype, a recorded walkthrough, or an internal demo.
+- **If NDA prevents linking:** The designer should acknowledge this and provide an alternative — a sanitized prototype, a recorded walkthrough, or an internal demo.
 
+**Flag:**
 
+- "Pretty portfolio" syndrome — great visuals, no thinking shown
 
-\*\*Flag:\*\*
+- Confidential work with no workaround (ask if they have non-NDA alternatives or sanitized versions)
 
-\- "Pretty portfolio" syndrome — great visuals, no thinking shown
+- Shipped vs. concept work — note which is which (all concept work is a yellow flag at senior+)
 
-\- Confidential work with no workaround (ask if they have non-NDA alternatives or sanitized versions)
+- Case studies where the design quality is buried or hard to evaluate because process fills the page
 
-\- Shipped vs. concept work — note which is which (all concept work is a yellow flag at senior+)
+- Case studies that end at the design solution with no outcomes — the story is incomplete
 
-\- Case studies where the design quality is buried or hard to evaluate because process fills the page
+---
 
-\- Case studies that end at the design solution with no outcomes — the story is incomplete
-
-
-
-\---
-
-
-
-\### 3F. Call-to-Actions (CTAs)
-
-
+### 3F. Call-to-Actions (CTAs)
 
 Evaluate how easy it is for a recruiter or hiring manager to take the next step.
 
+**Look for:**
 
+- Is there a clear, visible CTA on the homepage? (e.g., "Let's talk", contact button, email)
 
-\*\*Look for:\*\*
+- Is the email address or contact form easy to find without hunting?
 
-\- Is there a clear, visible CTA on the homepage? (e.g., "Let's talk", contact button, email)
+- Is there a LinkedIn link? GitHub? Dribbble? (Relevant to role type)
 
-\- Is the email address or contact form easy to find without hunting?
+- Is there a resume or CV available for download?
 
-\- Is there a LinkedIn link? GitHub? Dribbble? (Relevant to role type)
+- Is availability stated or implied anywhere?
 
-\- Is there a resume or CV available for download?
+- Are contact mechanisms working (not broken links, not outdated emails)?
 
-\- Is availability stated or implied anywhere?
+- Is there a calendar link or booking CTA for senior/leadership roles?
 
-\- Are contact mechanisms working (not broken links, not outdated emails)?
+**Flag:** A portfolio with no clear CTA is a closed door.
 
-\- Is there a calendar link or booking CTA for senior/leadership roles?
+---
 
-
-
-\*\*Flag:\*\* A portfolio with no clear CTA is a closed door.
-
-
-
-\---
-
-
-
-\### 3G. About Me \& Essential Information
-
-
+### 3G. About Me & Essential Information
 
 Evaluate the personal narrative, professional story, and the basic facts a hiring manager needs to qualify the candidate.
 
+**Essential information checklist — these four must be findable without hunting:**
 
+- ✅ **Who they are** — Name, location (or remote availability), and a clear professional identity (not just a job title — what kind of designer are they?)
 
-\*\*Essential information checklist — these four must be findable without hunting:\*\*
+- ✅ **What they do** — Their craft and scope: what types of problems, products, or industries they work in
 
-\- ✅ \*\*Who they are\*\* — Name, location (or remote availability), and a clear professional identity (not just a job title — what kind of designer are they?)
+- ✅ **What they're good at** — Their standout strengths, not a generic skills list — what do they do better than most?
 
-\- ✅ \*\*What they do\*\* — Their craft and scope: what types of problems, products, or industries they work in
-
-\- ✅ \*\*What they're good at\*\* — Their standout strengths, not a generic skills list — what do they do better than most?
-
-\- ✅ \*\*The impact they've had\*\* — At least one concrete example of value delivered: a metric, an outcome, a before/after, a problem solved at scale
+- ✅ **The impact they've had** — At least one concrete example of value delivered: a metric, an outcome, a before/after, a problem solved at scale
 
 Flag any missing item as 🔴 Critical — a hiring manager who can't answer these four questions from the portfolio alone will move on.
 
+**About section quality:**
 
+- Is the About section present and substantive, or an afterthought?
 
-\*\*About section quality:\*\*
+- Does it tell a coherent professional story — not just a LinkedIn summary?
 
-\- Is the About section present and substantive, or an afterthought?
+- Does it convey personality, values, or what drives the designer?
 
-\- Does it tell a coherent professional story — not just a LinkedIn summary?
+- Does it give a sense of how the designer works and collaborates?
 
-\- Does it convey personality, values, or what drives the designer?
+- For senior+: Does it signal leadership, mentorship, or a broader contribution beyond craft?
 
-\- Does it give a sense of how the designer works and collaborates?
+- Is there a photo? (Humanizes — not required but common practice)
 
-\- For senior+: Does it signal leadership, mentorship, or a broader contribution beyond craft?
+- Is it written in a voice that matches the overall portfolio tone?
 
-\- Is there a photo? (Humanizes — not required but common practice)
+- Does it end with a CTA or transition to contact?
 
-\- Is it written in a voice that matches the overall portfolio tone?
+---
 
-\- Does it end with a CTA or transition to contact?
-
-
-
-\---
-
-
-
-\### 3H. Visual Design Quality
-
-
+### 3H. Visual Design Quality
 
 Evaluate the quality of the visual design — both of the portfolio site itself and of the work samples shown — against established design principles.
 
+**Gestalt principles (apply to portfolio layout and work samples):**
 
+- **Proximity** — Are related elements grouped together? Does spacing create meaningful visual chunks, or is everything equidistant and flat?
 
-\*\*Gestalt principles (apply to portfolio layout and work samples):\*\*
+- **Similarity** — Is there visual consistency across repeated elements (cards, headers, body text, CTAs)? Do deviations from the pattern feel intentional?
 
-\- \*\*Proximity\*\* — Are related elements grouped together? Does spacing create meaningful visual chunks, or is everything equidistant and flat?
+- **Figure/Ground** — Is the primary content clearly distinguished from backgrounds and secondary elements? Is there sufficient contrast?
 
-\- \*\*Similarity\*\* — Is there visual consistency across repeated elements (cards, headers, body text, CTAs)? Do deviations from the pattern feel intentional?
+- **Continuity** — Do layouts guide the eye naturally through the content? Is there a clear reading path?
 
-\- \*\*Figure/Ground\*\* — Is the primary content clearly distinguished from backgrounds and secondary elements? Is there sufficient contrast?
+- **Closure** — Do incomplete shapes or cropped elements create curiosity that pulls the reader forward, or do they create confusion?
 
-\- \*\*Continuity\*\* — Do layouts guide the eye naturally through the content? Is there a clear reading path?
+- **Hierarchy** — Is there a clear visual hierarchy? Can you tell at a glance what's most important on any given page?
 
-\- \*\*Closure\*\* — Do incomplete shapes or cropped elements create curiosity that pulls the reader forward, or do they create confusion?
-
-\- \*\*Hierarchy\*\* — Is there a clear visual hierarchy? Can you tell at a glance what's most important on any given page?
-
-
-
-\*\*Dieter Rams' principles (apply to both portfolio and work shown):\*\*
+**Dieter Rams' principles (apply to both portfolio and work shown):**
 
 Evaluate how well the designs embody these standards. Flag violations specifically — don't just list the principles.
 
-\- \*\*Good design is useful\*\* — Does every element serve a purpose? Is anything purely decorative at the expense of clarity?
+- **Good design is useful** — Does every element serve a purpose? Is anything purely decorative at the expense of clarity?
 
-\- \*\*Good design is honest\*\* — Does the design make accurate promises? Are interactions and labels truthful about what they do?
+- **Good design is honest** — Does the design make accurate promises? Are interactions and labels truthful about what they do?
 
-\- \*\*Good design is unobtrusive\*\* — Does the interface stay out of the way and let content/task take center stage?
+- **Good design is unobtrusive** — Does the interface stay out of the way and let content/task take center stage?
 
-\- \*\*Good design is as little design as possible\*\* — Is the design lean and purposeful, or bloated with visual noise, unnecessary flourishes, and clutter?
+- **Good design is as little design as possible** — Is the design lean and purposeful, or bloated with visual noise, unnecessary flourishes, and clutter?
 
-\- \*\*Good design is understandable\*\* — Can a first-time visitor figure out how to navigate and use the portfolio without instruction?
+- **Good design is understandable** — Can a first-time visitor figure out how to navigate and use the portfolio without instruction?
 
-\- \*\*Good design is long-lasting\*\* — Does the aesthetic feel considered and timeless, or chasing a trend that will date it?
+- **Good design is long-lasting** — Does the aesthetic feel considered and timeless, or chasing a trend that will date it?
 
+**Visual execution basics:**
 
+- Typography: Is there a clear type scale? Is type readable at all sizes? Are font pairings harmonious?
 
-\*\*Visual execution basics:\*\*
+- Color: Is the palette deliberate and consistent? Does color carry meaning or is it decorative?
 
-\- Typography: Is there a clear type scale? Is type readable at all sizes? Are font pairings harmonious?
+- Spacing: Is whitespace used intentionally to create breathing room and hierarchy, or does the layout feel cramped or arbitrarily padded?
 
-\- Color: Is the palette deliberate and consistent? Does color carry meaning or is it decorative?
+- Consistency: Are UI patterns applied uniformly, or do styles drift across pages?
 
-\- Spacing: Is whitespace used intentionally to create breathing room and hierarchy, or does the layout feel cramped or arbitrarily padded?
+**Flag:** Visual design quality is itself a signal of craft. A poorly designed portfolio undermines claims of being a strong visual designer — even if the case study work is good.
 
-\- Consistency: Are UI patterns applied uniformly, or do styles drift across pages?
+---
 
-
-
-\*\*Flag:\*\* Visual design quality is itself a signal of craft. A poorly designed portfolio undermines claims of being a strong visual designer — even if the case study work is good.
-
-
-
-\---
-
-
-
-\### 3I. Portfolio Usability
-
-
+### 3I. Portfolio Usability
 
 Evaluate the portfolio as a product — apply the same UX lens to it that you would to any digital experience.
 
+**Scannability:**
 
+- Can a hiring manager extract the key facts (who this is, what they do, what the work is) by scanning — without reading every word?
 
-\*\*Scannability:\*\*
+- Are headings, project titles, and section labels doing real work, or are they decorative?
 
-\- Can a hiring manager extract the key facts (who this is, what they do, what the work is) by scanning — without reading every word?
+- Is there appropriate use of visual hierarchy to guide the eye to what matters?
 
-\- Are headings, project titles, and section labels doing real work, or are they decorative?
+- Does text density work against the reader? Long paragraphs on a portfolio homepage are a 🟡 Major issue.
 
-\- Is there appropriate use of visual hierarchy to guide the eye to what matters?
+- Are case study pages scannable too — can a busy hiring manager skim and still understand the arc?
 
-\- Does text density work against the reader? Long paragraphs on a portfolio homepage are a 🟡 Major issue.
-
-\- Are case study pages scannable too — can a busy hiring manager skim and still understand the arc?
-
-
-
-\*\*Wayfinding and labeling — flag missing or broken orientation cues:\*\*
+**Wayfinding and labeling — flag missing or broken orientation cues:**
 
 A portfolio is a navigable artifact. Treat wayfinding failures the same way you would on any product.
 
-\- 🔴 No navigation at all — the reader has no persistent way to move between sections
+- 🔴 No navigation at all — the reader has no persistent way to move between sections
 
-\- 🟡 Case study pages with no section titles or headings — the reader can't skim or orient themselves
+- 🟡 Case study pages with no section titles or headings — the reader can't skim or orient themselves
 
-\- 🟡 No indication of where you are within a case study (e.g., no progress, no section headers to break up long scrolls)
+- 🟡 No indication of where you are within a case study (e.g., no progress, no section headers to break up long scrolls)
 
-\- 🟡 Images, diagrams, or screens with no label, caption, or context — the reader has to guess what they're looking at
+- 🟡 Images, diagrams, or screens with no label, caption, or context — the reader has to guess what they're looking at
 
-\- 🟡 Navigation labels that don't describe their destination ("Things" instead of "Projects", "Stuff" instead of "About")
+- 🟡 Navigation labels that don't describe their destination ("Things" instead of "Projects", "Stuff" instead of "About")
 
-\- 🟡 No back link or breadcrumb on case study pages — reader must use browser back
+- 🟡 No back link or breadcrumb on case study pages — reader must use browser back
 
-\- 🟢 Minor: inconsistently applied heading levels, or sections that have headings on some pages but not others
+- 🟢 Minor: inconsistently applied heading levels, or sections that have headings on some pages but not others
 
+**Ease of navigation:**
 
+- Is it always obvious where you are in the portfolio?
 
-\*\*Ease of navigation:\*\*
+- Can a user get back to the homepage or project list without using the browser back button?
 
-\- Is it always obvious where you are in the portfolio?
+- Is there consistent navigation across all pages, or does it disappear inside case studies?
 
-\- Can a user get back to the homepage or project list without using the browser back button?
+- If there are many projects, is there any filtering, categorization, or signposting to help a reader find what's relevant?
 
-\- Is there consistent navigation across all pages, or does it disappear inside case studies?
+- Does the navigation scale gracefully if viewed without a mouse (keyboard nav, tab order)?
 
-\- If there are many projects, is there any filtering, categorization, or signposting to help a reader find what's relevant?
+**Cognitive load:**
 
-\- Does the navigation scale gracefully if viewed without a mouse (keyboard nav, tab order)?
+- Does the homepage present too much at once — competing for attention — or is it focused and purposeful?
 
+- Are case studies structured in a way that reduces effort to follow, or does the reader have to work to understand the story?
 
+- Is animation, parallax, or interaction used to enhance the experience, or does it distract and delay?
 
-\*\*Cognitive load:\*\*
+**Load performance:**
 
-\- Does the homepage present too much at once — competing for attention — or is it focused and purposeful?
+- Are there signals of likely performance issues? (Unoptimized full-res images, autoplay video, heavy scroll animations)
 
-\- Are case studies structured in a way that reduces effort to follow, or does the reader have to work to understand the story?
+- Do images appear to be properly sized and formatted (WebP/AVIF rather than raw PNG exports)?
 
-\- Is animation, parallax, or interaction used to enhance the experience, or does it distract and delay?
+- Does the site appear to load quickly on first visit, or is there a visible delay before content appears?
 
+- Flag heavy portfolios as 🟡 Major — a slow portfolio signals poor technical judgment, especially for product and systems designers.
 
+**Error states and broken experiences:**
 
-\*\*Load performance:\*\*
+- Are there 404s, broken image links, or embeds that fail to load?
 
-\- Are there signals of likely performance issues? (Unoptimized full-res images, autoplay video, heavy scroll animations)
+- Do external links (case study PDFs, Figma prototypes, live products) actually work?
 
-\- Do images appear to be properly sized and formatted (WebP/AVIF rather than raw PNG exports)?
+- Is the contact form or email link functional?
 
-\- Does the site appear to load quickly on first visit, or is there a visible delay before content appears?
-
-\- Flag heavy portfolios as 🟡 Major — a slow portfolio signals poor technical judgment, especially for product and systems designers.
-
-
-
-\*\*Error states and broken experiences:\*\*
-
-\- Are there 404s, broken image links, or embeds that fail to load?
-
-\- Do external links (case study PDFs, Figma prototypes, live products) actually work?
-
-\- Is the contact form or email link functional?
-
-
-
-\*\*Craft details and delight — praise these explicitly when present:\*\*
+**Craft details and delight — praise these explicitly when present:**
 
 These signals are rare. When you find them, name them, quote or describe them specifically, and tell the designer they're worth keeping. Delight details are a stronger signal of craft than any skills list.
 
-\- \*\*Microinteractions\*\* — hover states, transition animations, cursor behaviors, scroll effects that feel considered and purposeful rather than gratuitous. Does interacting with the portfolio itself feel good?
+- **Microinteractions** — hover states, transition animations, cursor behaviors, scroll effects that feel considered and purposeful rather than gratuitous. Does interacting with the portfolio itself feel good?
 
-\- \*\*Attention to detail\*\* — consistent spacing down to the pixel, typographic details (proper dashes, curly quotes, optical alignment), favicon that matches the brand, custom 404 page, loading states that aren't generic spinners
+- **Attention to detail** — consistent spacing down to the pixel, typographic details (proper dashes, curly quotes, optical alignment), favicon that matches the brand, custom 404 page, loading states that aren't generic spinners
 
-\- \*\*Delighters\*\* — small, unexpected moments of joy: an Easter egg, an animated logo, a playful empty state, a project thumbnail that does something surprising on hover, a footer that earns a second look
+- **Delighters** — small, unexpected moments of joy: an Easter egg, an animated logo, a playful empty state, a project thumbnail that does something surprising on hover, a footer that earns a second look
 
-\- \*\*Cohesion across the small stuff\*\* — the browser tab title is thoughtful, the meta description is written (not auto-generated), alt text exists on images, the resume PDF is named something intentional rather than "resume_final_v3.pdf"
+- **Cohesion across the small stuff** — the browser tab title is thoughtful, the meta description is written (not auto-generated), alt text exists on images, the resume PDF is named something intentional rather than "resume_final_v3.pdf"
 
-\- \*\*Personality in the details\*\* — places where the designer made a choice they didn't have to make, and it shows who they are
+- **Personality in the details** — places where the designer made a choice they didn't have to make, and it shows who they are
 
 When praising, be specific: "The project card hover state — the way the image scales slightly and the title slides in — shows that you think about interaction at the detail level. Keep it." Generic praise is worthless; named praise is memorable.
 
+---
 
+### 3J. Leadership Signal Evaluation
 
-\---
-
-
-
-\### 3J. Leadership Signal Evaluation
-
-
-
-\*\*Apply this section only when the target role is Lead, Staff, Principal, Director, VP, or equivalent.\*\* Skip or abbreviate for individual contributor roles.
-
-
+**Apply this section only when the target role is Lead, Staff, Principal, Director, VP, or equivalent.** Skip or abbreviate for individual contributor roles.
 
 A leadership portfolio must demonstrate not just design quality, but the designer's ability to shape direction, influence decisions, and scale impact beyond their own hands. Evaluate each case study for the following:
 
+**Contribution vs. team outcomes:**
 
+- Is it clear what the designer personally owned vs. what the team produced collectively?
 
-\*\*Contribution vs. team outcomes:\*\*
+- Does the designer use "I" and "we" with precision — claiming personal contribution without erasing collaborators?
 
-\- Is it clear what the designer personally owned vs. what the team produced collectively?
+- Are leadership actions specifically named? (e.g., "I defined the design principles the team used throughout" or "I led the critique process that surfaced the reframe") — or is it vague credit-taking?
 
-\- Does the designer use "I" and "we" with precision — claiming personal contribution without erasing collaborators?
+- Flag: Portfolios that use "we" throughout with no individual contribution visible — this reads as junior, regardless of title.
 
-\- Are leadership actions specifically named? (e.g., "I defined the design principles the team used throughout" or "I led the critique process that surfaced the reframe") — or is it vague credit-taking?
+- Flag: Portfolios that erase the team entirely and claim all outcomes personally — this reads as a poor collaborator.
 
-\- Flag: Portfolios that use "we" throughout with no individual contribution visible — this reads as junior, regardless of title.
+**Leadership vs. execution:**
 
-\- Flag: Portfolios that erase the team entirely and claim all outcomes personally — this reads as a poor collaborator.
+- Is there evidence of shaping strategy, not just executing it? Did the designer influence the problem definition, not just the solution?
 
+- Does the portfolio show decisions made under ambiguity — where there was no obvious right answer — and how the designer navigated them?
 
+- Is there evidence of hiring, mentoring, growing, or advocating for other designers?
 
-\*\*Leadership vs. execution:\*\*
+- Did the designer define or improve process — not just follow it?
 
-\- Is there evidence of shaping strategy, not just executing it? Did the designer influence the problem definition, not just the solution?
+- Is there evidence of saying no, pushing back, or reframing the brief? Leadership designers redirect work, not just execute requests.
 
-\- Does the portfolio show decisions made under ambiguity — where there was no obvious right answer — and how the designer navigated them?
+**Cross-functional influence and collaboration:**
 
-\- Is there evidence of hiring, mentoring, growing, or advocating for other designers?
+- Does the portfolio show the designer working across functions — with engineering, product, research, data, marketing, legal, or executive stakeholders?
 
-\- Did the designer define or improve process — not just follow it?
+- Is there evidence of the designer influencing decisions outside their immediate scope? (e.g., shaping the product roadmap, changing an engineering constraint, aligning executive stakeholders on a design direction)
 
-\- Is there evidence of saying no, pushing back, or reframing the brief? Leadership designers redirect work, not just execute requests.
+- Is stakeholder communication or alignment mentioned with specificity — or just implied?
 
+- For director+ roles: Is there evidence of org design, team structure decisions, or culture-shaping contributions?
 
+**Red flags for leadership portfolios:**
 
-\*\*Cross-functional influence and collaboration:\*\*
+- 🔴 Every case study is solo execution with no team or organizational context
 
-\- Does the portfolio show the designer working across functions — with engineering, product, research, data, marketing, legal, or executive stakeholders?
+- 🔴 No evidence of influence beyond the design artifact itself
 
-\- Is there evidence of the designer influencing decisions outside their immediate scope? (e.g., shaping the product roadmap, changing an engineering constraint, aligning executive stakeholders on a design direction)
+- 🟡 Process described but no evidence of who was in the room or what was at stake
 
-\- Is stakeholder communication or alignment mentioned with specificity — or just implied?
+- 🟡 Outcomes are design outputs (screens delivered, system built) with no business or organizational impact cited
 
-\- For director+ roles: Is there evidence of org design, team structure decisions, or culture-shaping contributions?
+- 🟡 The portfolio reads as a strong IC — impressive craft, no leadership signal
 
+---
 
-
-\*\*Red flags for leadership portfolios:\*\*
-
-\- 🔴 Every case study is solo execution with no team or organizational context
-
-\- 🔴 No evidence of influence beyond the design artifact itself
-
-\- 🟡 Process described but no evidence of who was in the room or what was at stake
-
-\- 🟡 Outcomes are design outputs (screens delivered, system built) with no business or organizational impact cited
-
-\- 🟡 The portfolio reads as a strong IC — impressive craft, no leadership signal
-
-
-
-\---
-
-
-
-\## Step 4 — Generate the Annotated Report
-
-
+## Step 4 — Generate the Annotated Report
 
 Output the report in this exact structure:
 
-
-
-\---
-
-
+---
 
 ```
 
-\# Portfolio Review Report
+# Portfolio Review Report
 
-\*\*Designer:\*\* \[Name or "Unknown"]
+**Designer:** [Name or "Unknown"]
 
-\*\*Portfolio URL / Source:\*\* \[URL or PDF filename]
+**Portfolio URL / Source:** [URL or PDF filename]
 
-\*\*Review Date:\*\* \[Today's date]
+**Review Date:** [Today's date]
 
-\*\*Target Level (stated/inferred):\*\* \[Level]
+**Target Level (stated/inferred):** [Level]
 
-\*\*Role Type (stated/inferred):\*\* \[Type]
+**Role Type (stated/inferred):** [Type]
 
-\*\*Reviewed by:\*\* Portfolio Review Agent (hiring manager perspective)
+**Reviewed by:** Portfolio Review Agent (hiring manager perspective)
 
+---
 
+## Executive Summary
 
-\---
-
-
-
-\## Executive Summary
-
-
-
-\[3–5 sentences. What is the overall picture? What is this portfolio doing well? What is
+[3–5 sentences. What is the overall picture? What is this portfolio doing well? What is
 
 the single biggest thing holding it back? Would you, as a hiring manager, move this
 
 candidate forward? Be direct.]
 
+**Overall Readiness Score:** [X / 10] for [Target Level] roles
 
+---
 
-\*\*Overall Readiness Score:\*\* \[X / 10] for \[Target Level] roles
-
-
-
-\---
-
-
-
-\## Issue Log
-
-
+## Issue Log
 
 | # | Dimension | Severity | Issue | Recommendation |
 
 |---|---|---|---|---|
 
-| 1 | Copy | 🔴 Critical | \[Issue] | \[Fix] |
+| 1 | Copy | 🔴 Critical | [Issue] | [Fix] |
 
-| 2 | Case Studies | 🟡 Major | \[Issue] | \[Fix] |
+| 2 | Case Studies | 🟡 Major | [Issue] (Fig. 1) | [Fix] |
 
 | ... | | | | |
 
+---
 
+## Annotated Screenshots
 
-\---
+[Include this section ONLY if the user asked for annotated screenshots. Otherwise omit it,
+and the "(Fig. N)" references in the Issue Log, entirely. See Step 4C.]
 
+**Figure 1 — [Page name] ([URL path], [desktop 1440px | mobile 390px])**
 
+![Figure 1 — [Page name] with issues #[n], #[n] marked](portfolio-review-[designer-slug]-screenshots/fig-01-[page-slug].jpg)
 
-\## Section-by-Section Analysis
+- **#[n] 🔴 [Short label]** — [One line on what's marked and why it matters. The full fix is in the Issue Log.]
+- **#[n] 🟡 [Short label]** — [...]
 
+[Repeat per figure.]
 
+---
 
-\### Copy \& Writing
+## Section-by-Section Analysis
 
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
+### Copy & Writing
 
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
-
-\[2–4 paragraphs of specific, referenced feedback. Quote actual copy from the portfolio.
+[2–4 paragraphs of specific, referenced feedback. Quote actual copy from the portfolio.
 
 Point to specific pages or sections. Do not be generic.]
 
+**Issues found:** [List with severity tags]
 
+**Recommendations:** [Prioritized, specific, actionable]
 
-\*\*Issues found:\*\* \[List with severity tags]
+---
 
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
+### Information Architecture
 
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
+[Feedback on structure, navigation, hierarchy, and findability.]
 
-\---
+**Issues found:** [List with severity tags]
 
+**Recommendations:** [Prioritized, specific, actionable]
 
+---
 
-\### Information Architecture
+### Positioning & Personal Brand
 
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
+[Feedback on market positioning, POV, and differentiation.]
 
+**Issues found:** [List with severity tags]
 
-\[Feedback on structure, navigation, hierarchy, and findability.]
+**Recommendations:** [Prioritized, specific, actionable]
 
+---
 
+### Skills Demonstrated
 
-\*\*Issues found:\*\* \[List with severity tags]
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
+[Feedback on what competencies are actually evidenced.]
 
+**Skills evidenced:** [List]
 
+**Skills claimed but not shown:** [List — flag these]
 
-\---
+**Skills absent for target level:** [List]
 
+---
 
+### Case Study Analysis
 
-\### Positioning \& Personal Brand
+#### [Case Study Name 1]
 
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
+**Foundations:** Client ✅/❌ · Context ✅/❌ · Users ✅/❌ · Problem space ✅/❌
 
+**Process/solution balance:** [Does the design work get enough space? Does process dominate before the reader sees anything designed?]
 
+**Design clarity & rationale:** [Is the final design large, legible, and explained? Are decisions justified?]
 
-\[Feedback on market positioning, POV, and differentiation.]
+**Live link / prototype / demo:** [Present ✅ / Absent ❌ / NDA — alternative provided? ✅/❌]
 
+**Strengths:** [What works]
 
+**Issues:** [What doesn't, with severity]
 
-\*\*Issues found:\*\* \[List with severity tags]
+**Missing:** [What a hiring manager expects to see but doesn't]
 
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
+#### [Case Study Name 2]
 
+[Repeat]
 
+#### Overall Case Study Assessment
 
-\---
-
-
-
-\### Skills Demonstrated
-
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
-
-
-
-\[Feedback on what competencies are actually evidenced.]
-
-
-
-\*\*Skills evidenced:\*\* \[List]
-
-\*\*Skills claimed but not shown:\*\* \[List — flag these]
-
-\*\*Skills absent for target level:\*\* \[List]
-
-
-
-\---
-
-
-
-\### Case Study Analysis
-
-
-
-\#### \[Case Study Name 1]
-
-\*\*Foundations:\*\* Client ✅/❌ · Context ✅/❌ · Users ✅/❌ · Problem space ✅/❌
-
-\*\*Process/solution balance:\*\* \[Does the design work get enough space? Does process dominate before the reader sees anything designed?]
-
-\*\*Design clarity \& rationale:\*\* \[Is the final design large, legible, and explained? Are decisions justified?]
-
-\*\*Live link / prototype / demo:\*\* \[Present ✅ / Absent ❌ / NDA — alternative provided? ✅/❌]
-
-\*\*Strengths:\*\* \[What works]
-
-\*\*Issues:\*\* \[What doesn't, with severity]
-
-\*\*Missing:\*\* \[What a hiring manager expects to see but doesn't]
-
-
-
-\#### \[Case Study Name 2]
-
-\[Repeat]
-
-
-
-\#### Overall Case Study Assessment
-
-\[Summary across all case studies. What patterns emerge? What is the strongest piece?
+[Summary across all case studies. What patterns emerge? What is the strongest piece?
 
 Which one to cut or deprioritize? Is there a systemic process/outcome imbalance across all studies?]
 
+---
 
+### Call-to-Actions
 
-\---
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
+[Feedback on discoverability and ease of contact.]
 
+**Issues found:** [List with severity tags]
 
-\### Call-to-Actions
+**Recommendations:** [Prioritized, specific, actionable]
 
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
+---
 
+### About Me & Essential Information
 
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
-\[Feedback on discoverability and ease of contact.]
+**Essential info checklist:**
 
+- Who they are: ✅ / ❌
 
+- What they do: ✅ / ❌
 
-\*\*Issues found:\*\* \[List with severity tags]
+- What they're good at: ✅ / ❌
 
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
+- Impact they've had: ✅ / ❌
 
+[Feedback on narrative, voice, and professional story.]
 
+**Issues found:** [List with severity tags]
 
-\---
+**Recommendations:** [Prioritized, specific, actionable]
 
+---
 
+### Visual Design Quality
 
-\### About Me \& Essential Information
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
+**Portfolio site:** [Gestalt and Dieter Rams evaluation of the portfolio's own design]
 
+**Work samples:** [Visual quality assessment of the design artifacts shown in case studies]
 
+**Issues found:** [List with severity tags — cite specific pages or case studies]
 
-\*\*Essential info checklist:\*\*
+**Recommendations:** [Prioritized, specific, actionable]
 
-\- Who they are: ✅ / ❌
+---
 
-\- What they do: ✅ / ❌
+### Portfolio Usability
 
-\- What they're good at: ✅ / ❌
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
-\- Impact they've had: ✅ / ❌
+**Scannability:** [Can key facts be extracted without reading? Does hierarchy guide the eye?]
 
+**Navigation:** [Always clear where you are? Consistent nav? Easy to return to project list?]
 
+**Cognitive load:** [Is the experience focused, or does it demand effort to follow?]
 
-\[Feedback on narrative, voice, and professional story.]
+**Performance:** [Signs of slow load? Unoptimized assets? Broken embeds or links?]
 
+**Issues found:** [List with severity tags]
 
+**Recommendations:** [Prioritized, specific, actionable]
 
-\*\*Issues found:\*\* \[List with severity tags]
+---
 
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
+### Positioning Coherence
 
+**Rating:** [Strong / Adequate / Needs Work / Critical Gap]
 
+[Does the portfolio actually support the target role? Are there mismatched skills or project types that create noise? Is specialization demonstrated or claimed? Is the curation intentional?]
 
-\---
+**Issues found:** [List with severity tags]
 
+**Recommendations:** [Prioritized, specific, actionable]
 
+---
 
-\### Visual Design Quality
+### Leadership Signal Evaluation
 
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
+*(Include only for Lead / Staff / Principal / Director / VP targets — omit or note "N/A" for IC roles)*
 
+**Contribution vs. team outcomes:** [Is personal ownership clear and appropriately framed?]
 
+**Leadership vs. execution:** [Evidence of direction-setting, not just delivery?]
 
-\*\*Portfolio site:\*\* \[Gestalt and Dieter Rams evaluation of the portfolio's own design]
+**Cross-functional influence:** [Evidence of shaping decisions beyond design scope?]
 
-\*\*Work samples:\*\* \[Visual quality assessment of the design artifacts shown in case studies]
+**Issues found:** [List with severity tags]
 
+**Recommendations:** [Prioritized, specific, actionable]
 
+---
 
-\*\*Issues found:\*\* \[List with severity tags — cite specific pages or case studies]
+## Level Assessment
 
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
+**Does this portfolio read as a [Target Level] designer?**
 
+[Yes / Partially / No — with explanation]
 
-
-\---
-
-
-
-\### Portfolio Usability
-
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
-
-
-
-\*\*Scannability:\*\* \[Can key facts be extracted without reading? Does hierarchy guide the eye?]
-
-\*\*Navigation:\*\* \[Always clear where you are? Consistent nav? Easy to return to project list?]
-
-\*\*Cognitive load:\*\* \[Is the experience focused, or does it demand effort to follow?]
-
-\*\*Performance:\*\* \[Signs of slow load? Unoptimized assets? Broken embeds or links?]
-
-
-
-\*\*Issues found:\*\* \[List with severity tags]
-
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
-
-
-
-\---
-
-
-
-\### Positioning Coherence
-
-\*\*Rating:\*\* \[Strong / Adequate / Needs Work / Critical Gap]
-
-
-
-\[Does the portfolio actually support the target role? Are there mismatched skills or project types that create noise? Is specialization demonstrated or claimed? Is the curation intentional?]
-
-
-
-\*\*Issues found:\*\* \[List with severity tags]
-
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
-
-
-
-\---
-
-
-
-\### Leadership Signal Evaluation
-
-\*(Include only for Lead / Staff / Principal / Director / VP targets — omit or note "N/A" for IC roles)\*
-
-
-
-\*\*Contribution vs. team outcomes:\*\* \[Is personal ownership clear and appropriately framed?]
-
-\*\*Leadership vs. execution:\*\* \[Evidence of direction-setting, not just delivery?]
-
-\*\*Cross-functional influence:\*\* \[Evidence of shaping decisions beyond design scope?]
-
-
-
-\*\*Issues found:\*\* \[List with severity tags]
-
-\*\*Recommendations:\*\* \[Prioritized, specific, actionable]
-
-
-
-\---
-
-
-
-\## Level Assessment
-
-
-
-\*\*Does this portfolio read as a \[Target Level] designer?\*\*
-
-\[Yes / Partially / No — with explanation]
-
-
-
-\[Explain specifically what elevates or undermines the level signal. Reference specific
+[Explain specifically what elevates or undermines the level signal. Reference specific
 
 evidence from the portfolio.]
 
+**If applying to:** 
 
+- [Level below target]: [Assessment]
 
-\*\*If applying to:\*\* 
+- [Target level]: [Assessment]
 
-\- \[Level below target]: \[Assessment]
+- [Level above target]: [Assessment]
 
-\- \[Target level]: \[Assessment]
+---
 
-\- \[Level above target]: \[Assessment]
-
-
-
-\---
-
-
-
-\## Priority Action Plan
-
-
+## Priority Action Plan
 
 The top 5 things to fix, in order of impact:
 
+1. 🔴 [Most critical fix — what, where, why, how]
 
+2. 🔴 [Second most critical]
 
-1\. 🔴 \[Most critical fix — what, where, why, how]
+3. 🟡 [Third — major issue]
 
-2\. 🔴 \[Second most critical]
+4. 🟡 [Fourth — major issue]
 
-3\. 🟡 \[Third — major issue]
+5. 🟢 [Fifth — meaningful polish]
 
-4\. 🟡 \[Fourth — major issue]
+---
 
-5\. 🟢 \[Fifth — meaningful polish]
+## What's Working (Don't Break These)
 
-
-
-\---
-
-
-
-\## What's Working (Don't Break These)
-
-
-
-\[3–5 specific things that are genuinely strong and should be preserved or amplified.
+[3–5 specific things that are genuinely strong and should be preserved or amplified.
 
 Be honest — if something is just adequate, don't overpraise it.]
 
+---
 
+## Hiring Manager Verdict
 
-\---
+[Write this as if you are a hiring manager giving a candid debrief to a recruiter.
 
-
-
-\## Hiring Manager Verdict
-
-
-
-\[Write this as if you are a hiring manager giving a candid debrief to a recruiter.
-
-1–2 paragraphs. Would you advance this candidate for a \[Target Level] role? What would
+1–2 paragraphs. Would you advance this candidate for a [Target Level] role? What would
 
 make you say yes vs. no? What question would you have in the interview that the portfolio
 
 should have answered but didn't?]
 
-
-
-\---
-
-
+---
 
 *This report was generated using the Portfolio Review skill, created by Won J. You.*
 
 ```
 
+---
 
+## Step 4B — HTML Export (if requested)
 
-\---
+If the user asked for an HTML export, generate the full report as a self-contained HTML file and write it to disk using the Write tool. The filename should be `portfolio-review-[designer-name-slug].html` (e.g. `portfolio-review-jane-smith.html`), saved to the current working directory.
 
+**HTML structure and styling requirements:**
 
-
-\## Step 4B — HTML Export (if requested)
-
-
-
-If the user asked for an HTML export, generate the full report as a self-contained HTML file and write it to disk using the Write tool. The filename should be \`portfolio-review-\[designer-name-slug].html\` (e.g. \`portfolio-review-jane-smith.html\`), saved to the current working directory.
-
-
-
-\*\*HTML structure and styling requirements:\*\*
-
-
-
-The file must be self-contained — all CSS inline in a \`\<style\>\` block, no external dependencies.
-
-
+The file must be self-contained — all CSS inline in a `<style>` block, no external dependencies.
 
 Use this template as the base, filling in all report content:
 
-
-
-\`\`\`html
+```html
 
 <!DOCTYPE html>
 
@@ -1643,6 +1288,14 @@ Use this template as the base, filling in all report content:
 
     .verdict-box p:last-child { margin-bottom: 0; }
 
+    /* Annotated screenshots (only when requested) */
+    .figure { margin: 1.5rem 0 2rem; border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+    .figure img { display: block; width: 100%; height: auto; }
+    .figure figcaption { padding: 0.75rem 1rem; background: #fafafa; font-size: 0.875rem; }
+    .figure figcaption strong { display: block; margin-bottom: 0.35rem; }
+    .figure figcaption ul { margin: 0; }
+    .fig-ref { font-size: 0.75rem; color: #666; white-space: nowrap; }
+
     /* Print */
 
     @media print {
@@ -1660,8 +1313,6 @@ Use this template as the base, filling in all report content:
 <body>
 
   <div class="page">
-
-
 
     <!-- HEADER -->
 
@@ -1689,11 +1340,7 @@ Use this template as the base, filling in all report content:
 
     </div>
 
-
-
     <div class="body">
-
-
 
       <!-- EXECUTIVE SUMMARY -->
 
@@ -1704,8 +1351,6 @@ Use this template as the base, filling in all report content:
         <p>[3–5 sentence candid summary. What's working, what's holding it back, would you advance this candidate?]</p>
 
       </div>
-
-
 
       <!-- ISSUE LOG -->
 
@@ -1743,25 +1388,38 @@ Use this template as the base, filling in all report content:
 
             <td><span class="sev sev-critical">🔴 Critical</span></td>
 
-            <td>[Issue description]</td>
+            <td>[Issue description] <span class="fig-ref">(Fig. 1)</span></td>
 
             <td>[Specific fix]</td>
 
           </tr>
 
           <!-- Use sev-critical / sev-major / sev-minor on the span class as appropriate -->
+          <!-- Add the fig-ref span only when the issue appears in an annotated screenshot -->
 
         </tbody>
 
       </table>
 
+      <!-- ANNOTATED SCREENSHOTS: include only when requested (Step 4C); otherwise omit this whole block -->
 
+      <h2>Annotated Screenshots</h2>
+
+      <!-- Repeat per figure. src starts as a relative path; Step 4C inlines it as a data URI. -->
+      <figure class="figure">
+        <img src="portfolio-review-[designer-slug]-screenshots/fig-01-[page-slug].jpg" alt="Figure 1 — [Page name] with issues #[n], #[n] marked">
+        <figcaption>
+          <strong>Figure 1 — [Page name] ([URL path], [desktop 1440px | mobile 390px])</strong>
+          <ul>
+            <li><span class="sev sev-critical">#[n] 🔴</span> [Short label]: [one line on what's marked and why it matters]</li>
+            <li><span class="sev sev-major">#[n] 🟡</span> [Short label]: [...]</li>
+          </ul>
+        </figcaption>
+      </figure>
 
       <!-- SECTION ANALYSIS -->
 
       <h2>Section-by-Section Analysis</h2>
-
-
 
       <h3>Copy &amp; Writing <span class="rating rating-[strong|adequate|needs-work|critical]">[Rating]</span></h3>
 
@@ -1771,8 +1429,6 @@ Use this template as the base, filling in all report content:
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
 
-
-
       <h3>Information Architecture <span class="rating rating-[...]">[Rating]</span></h3>
 
       <p>[Feedback on structure, work visibility, responsiveness.]</p>
@@ -1781,8 +1437,6 @@ Use this template as the base, filling in all report content:
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
 
-
-
       <h3>Positioning, Personal Brand &amp; Originality <span class="rating rating-[...]">[Rating]</span></h3>
 
       <p>[Feedback on positioning, personality, creative distinctiveness.]</p>
@@ -1790,8 +1444,6 @@ Use this template as the base, filling in all report content:
       <h4>Issues found</h4><ul><li>[Issue with severity tag]</li></ul>
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
-
-
 
       <h3>Skills Demonstrated <span class="rating rating-[...]">[Rating]</span></h3>
 
@@ -1802,8 +1454,6 @@ Use this template as the base, filling in all report content:
       <h4>Skills claimed but not shown</h4><ul><li>[Skill]</li></ul>
 
       <h4>Skills absent for target level</h4><ul><li>[Skill]</li></ul>
-
-
 
       <h3>Case Study Analysis <span class="rating rating-[...]">[Rating]</span></h3>
 
@@ -1849,8 +1499,6 @@ Use this template as the base, filling in all report content:
 
       <p>[Patterns, strongest piece, what to cut. Is there a systemic process/outcome imbalance across all studies?]</p>
 
-
-
       <h3>Call-to-Actions <span class="rating rating-[...]">[Rating]</span></h3>
 
       <p>[Feedback on contact discoverability.]</p>
@@ -1858,8 +1506,6 @@ Use this template as the base, filling in all report content:
       <h4>Issues found</h4><ul><li>[Issue with severity tag]</li></ul>
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
-
-
 
       <h3>About Me &amp; Essential Information <span class="rating rating-[...]">[Rating]</span></h3>
 
@@ -1881,8 +1527,6 @@ Use this template as the base, filling in all report content:
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
 
-
-
       <h3>Visual Design Quality <span class="rating rating-[...]">[Rating]</span></h3>
 
       <h4>Portfolio site</h4>
@@ -1896,8 +1540,6 @@ Use this template as the base, filling in all report content:
       <h4>Issues found</h4><ul><li>[Issue with severity tag, cite specific page or case study]</li></ul>
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
-
-
 
       <h3>Portfolio Usability <span class="rating rating-[...]">[Rating]</span></h3>
 
@@ -1913,8 +1555,6 @@ Use this template as the base, filling in all report content:
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
 
-
-
       <h3>Positioning Coherence <span class="rating rating-[...]">[Rating]</span></h3>
 
       <p>[Does the portfolio actually support the target role? Are there mismatched skills or project types creating noise? Is specialization demonstrated or merely claimed? Is curation intentional?]</p>
@@ -1922,8 +1562,6 @@ Use this template as the base, filling in all report content:
       <h4>Issues found</h4><ul><li>[Issue with severity tag]</li></ul>
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
-
-
 
       <!-- Omit this section for IC roles; include only for Lead / Staff / Director / VP targets -->
 
@@ -1938,8 +1576,6 @@ Use this template as the base, filling in all report content:
       <h4>Issues found</h4><ul><li>[Issue with severity tag]</li></ul>
 
       <h4>Recommendations</h4><ul><li>[Actionable fix]</li></ul>
-
-
 
       <!-- LEVEL ASSESSMENT -->
 
@@ -1959,8 +1595,6 @@ Use this template as the base, filling in all report content:
 
       </ul>
 
-
-
       <!-- PRIORITY ACTION PLAN -->
 
       <h2>Priority Action Plan</h2>
@@ -1974,8 +1608,6 @@ Use this template as the base, filling in all report content:
       <div class="action-item"><span class="action-num sev-major">4.</span><span>[🟡 Fourth — major issue]</span></div>
 
       <div class="action-item"><span class="action-num sev-minor">5.</span><span>[🟢 Fifth — meaningful polish]</span></div>
-
-
 
       <!-- WHAT'S WORKING -->
 
@@ -1991,8 +1623,6 @@ Use this template as the base, filling in all report content:
 
       </ul>
 
-
-
       <!-- VERDICT -->
 
       <h2>Hiring Manager Verdict</h2>
@@ -2002,8 +1632,6 @@ Use this template as the base, filling in all report content:
         <p>[Candid debrief as if briefing a recruiter. Would you advance this candidate? What's the deciding factor? What question would you have in the interview that the portfolio should have answered?]</p>
 
       </div>
-
-
 
     </div><!-- /.body -->
 
@@ -2019,75 +1647,222 @@ Use this template as the base, filling in all report content:
 
 </html>
 
-\`\`\`
+```
 
+**Rating CSS class mapping:**
 
+- "Strong" → `rating-strong`
 
-\*\*Rating CSS class mapping:\*\*
+- "Adequate" → `rating-adequate`
 
-\- "Strong" → \`rating-strong\`
+- "Needs Work" → `rating-needs-work`
 
-\- "Adequate" → \`rating-adequate\`
+- "Critical Gap" → `rating-critical`
 
-\- "Needs Work" → \`rating-needs-work\`
+**Severity class mapping:**
 
-\- "Critical Gap" → \`rating-critical\`
+- 🔴 Critical → `sev-critical`
 
+- 🟡 Major → `sev-major`
 
+- 🟢 Minor → `sev-minor`
 
-\*\*Severity class mapping:\*\*
-
-\- 🔴 Critical → \`sev-critical\`
-
-\- 🟡 Major → \`sev-major\`
-
-\- 🟢 Minor → \`sev-minor\`
-
-
+If annotated screenshots were requested, run the image-inlining step from Step 4C on the HTML file before telling the user it's ready, so the file stays self-contained.
 
 After writing the file, tell the user the filename and where it was saved. Also deliver a brief inline summary so they can read the verdict without opening the file.
 
+---
 
+## Step 4C — Annotated Screenshots (if requested)
 
-\---
+Run this step only if the user said yes to Question 4 (or asked for screenshots in their own words). Do it after the Issue Log is final, because every mark on a screenshot carries its Issue Log number.
 
+The goal is to show, not tell: a hiring-manager reader should be able to glance at a figure and see exactly which headline, thumbnail, or missing link the feedback is about.
 
+### What to annotate
 
-\## Step 5 — Delivery Notes
+- **Only 🔴 Critical and 🟡 Major issues.** Never annotate 🟢 Minor issues; the point is to make the major feedback impossible to miss.
+- **Only issues tied to something visible on a specific page**: a headline, a hero, a thumbnail grid, a case study's opening, an outcome section, the nav, a contact link. Site-wide or abstract issues (overall positioning, level mismatch) stay text-only unless one element clearly embodies them.
+- **Absence issues** ("no resume link", "no outcomes section"): mark the place where the thing should be (the nav, the end of the case study) with a **dashed** outline and a label starting with "Missing:". Skip it if there's no obvious location.
+- **Budget:** 1–3 marks per figure, 3–6 figures per review, 8 at most. A figure with 6 marks is as unreadable as no figure.
+- **Labels:** 5 words or fewer (e.g., "Generic headline", "Missing: outcomes", "Role unclear"). The explanation lives in the caption and the Issue Log, not on the image.
+- **Numbering:** the number on a mark is the issue's Issue Log #. One issue can appear in more than one figure.
+- **Viewport:** desktop at 1440px wide by default. Use mobile at 390px only for issues that are specific to mobile.
+- **Order:** follow the visitor's path: homepage, then case studies in nav order, then About, then contact.
 
+### How to capture and annotate
 
+Open each page in a real headless browser, draw the marks into the live page with JavaScript, and screenshot the marked region. Marks drawn into the DOM land exactly on the element, which guessing pixel coordinates on a flat image does not.
 
-\- \*\*Be specific, not generic.\*\* Every piece of feedback should reference something actually in the portfolio. Generic feedback ("add more context") is useless. Specific feedback ("the Fintech App case study ends after the final mockup with no mention of outcomes — add at minimum a qualitative result") is actionable.
+**1. Set up Playwright once**, in a scratch or temp directory (not the user's project):
 
-\- \*\*Prioritize ruthlessly.\*\* A designer can't fix 30 things at once. The Priority Action Plan should feel achievable in 1–2 focused weeks.
+```bash
+mkdir pr-shots && cd pr-shots
+npm init -y > /dev/null && npm i playwright && npx playwright install chromium
+```
 
-\- \*\*Respect the work.\*\* Even when the portfolio needs significant work, lead with what's genuine — don't manufacture praise, but acknowledge real strengths.
+If a browser tool is already available that can run JavaScript in a page and screenshot an element (e.g., a Playwright or Chrome DevTools MCP server), you may use it instead with the same `MARK` function below.
 
-\- \*\*Name the level mismatch if it exists.\*\* If a senior designer's portfolio reads as mid-level, say so clearly — it's the most useful thing you can tell them.
+**2. Write `figures.json`** describing each figure. Locate each element with a CSS `selector`, or with `text` (a short, distinctive snippet of visible text; the script picks the smallest element that contains it). Use absolute `out` paths in a folder named `portfolio-review-[designer-slug]-screenshots/` in the current working directory.
 
-\- \*\*Offer to go deeper.\*\* After delivering the report, offer to dive deeper into any single section, help rewrite copy, or review an updated version.
+```json
+[
+  {
+    "url": "https://janesmith.design/",
+    "out": "C:/path/to/cwd/portfolio-review-jane-smith-screenshots/fig-01-home.jpg",
+    "width": 1440,
+    "marks": [
+      { "n": 1, "sev": "critical", "label": "Generic headline", "text": "I love solving problems" },
+      { "n": 4, "sev": "major", "label": "Missing: resume link", "selector": "nav", "missing": true }
+    ]
+  }
+]
+```
 
+**3. Write and run `annotate.mjs`** (`node annotate.mjs figures.json`):
 
+```js
+import { chromium } from 'playwright';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 
-\---
+// Runs inside the page: draws severity-colored boxes, numbered badges and labels,
+// then adds a transparent #__pr_frame around all marks for the screenshot.
+const MARK = (marks) => {
+  const COLOR = { critical: '#dc2626', major: '#d97706' };
+  const find = (m) => {
+    if (m.selector) return document.querySelector(m.selector);
+    const t = (m.text || '').toLowerCase();
+    let best = null;
+    for (const el of document.body.querySelectorAll('*')) {
+      if (!el.getClientRects().length) continue;
+      if ((el.innerText || '').toLowerCase().includes(t) && (!best || best.contains(el))) best = el;
+    }
+    return best;
+  };
+  const add = (css, text) => {
+    const d = document.createElement('div');
+    d.className = '__pr_mark';
+    Object.assign(d.style, { position: 'absolute', zIndex: 2147483647, pointerEvents: 'none',
+      font: '700 13px/1.2 -apple-system, Segoe UI, Roboto, sans-serif', boxSizing: 'border-box' }, css);
+    if (text) d.textContent = text;
+    document.documentElement.appendChild(d);
+    return d;
+  };
+  const docW = document.documentElement.scrollWidth;
+  let top = Infinity, bottom = -Infinity;
+  const missing = [];
+  for (const m of marks) {
+    const el = find(m);
+    if (!el) { missing.push(m.n); continue; }
+    const r = el.getBoundingClientRect();
+    const x = Math.max(4, r.left + scrollX - 6), y = Math.max(4, r.top + scrollY - 6); // keep on-canvas
+    const w = Math.min(r.left + scrollX + r.width + 6, docW - 4) - x;
+    const h = r.top + scrollY + r.height + 6 - y;
+    const c = COLOR[m.sev] || COLOR.major;
+    add({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '6px',
+      border: `3px ${m.missing ? 'dashed' : 'solid'} ${c}`, background: c + '14' });
+    const labelTop = y > 34 ? y - 30 : y + h + 6;
+    add({ left: x + 'px', top: labelTop + 'px', background: c, color: '#fff', padding: '5px 10px',
+      borderRadius: '999px', whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(0,0,0,.25)' },
+      `${m.n}  ${m.label}`);
+    top = Math.min(top, labelTop, y); bottom = Math.max(bottom, y + h, labelTop + 28);
+  }
+  if (top === Infinity) return { missing, framed: false };
+  const pad = 60, maxH = 1800;
+  const fTop = Math.max(0, top - pad);
+  add({ left: '0px', top: fTop + 'px', width: docW + 'px',
+    height: Math.min(bottom + pad - fTop, maxH) + 'px', background: 'transparent' }).id = '__pr_frame';
+  return { missing, framed: true, tooTall: bottom + pad - fTop > maxH };
+};
 
+const figs = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const browser = await chromium.launch();
+for (const f of figs) {
+  const w = f.width || 1440, mobile = w < 600;
+  const page = await browser.newPage({ viewport: { width: w, height: mobile ? 844 : 900 },
+    deviceScaleFactor: mobile ? 2 : 1 });
+  try {
+    await page.goto(f.url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+    await page.getByRole('button', { name: /\b(accept|agree|got it|allow all)\b/i }).first()
+      .click({ timeout: 1500 }).catch(() => {});                         // cookie banners
+    await page.evaluate(async () => {                                    // trigger lazy-loaded images
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        scrollTo(0, y); await new Promise((r) => setTimeout(r, 120));
+      }
+      scrollTo(0, 0);
+    });
+    await page.waitForTimeout(800);
+    const res = await page.evaluate(MARK, f.marks);
+    if (!res.framed) { console.log(`SKIPPED ${f.out}: no marks found (${res.missing})`); continue; }
+    mkdirSync(dirname(f.out), { recursive: true });
+    await page.locator('#__pr_frame').screenshot({ path: f.out, type: 'jpeg', quality: 82 });
+    console.log(`OK ${f.out}` + (res.missing.length ? ` (marks not found: ${res.missing})` : '')
+      + (res.tooTall ? ' (marks span too far: split into two figures)' : ''));
+  } catch (e) {
+    console.log(`FAILED ${f.out}: ${e.message}`);
+  } finally {
+    await page.close();
+  }
+}
+await browser.close();
+```
 
+**4. Check every figure by viewing it** (open the image with the Read tool). Confirm that the page actually rendered (not a blank page, a bot check, a password wall, or a cookie wall), that every mark sits on the element the issue is about, and that labels are legible and not covering the thing they point at. Fix the selector or text and re-run any figure that's wrong. A misplaced mark is worse than no mark: it tells the designer to fix the wrong thing.
 
-\## Edge Cases
+**5. Put the figures in the report.**
 
+- **Inline report:** add the "Annotated Screenshots" section from the Step 4 template, linking each image by its relative path, and append "(Fig. N)" to the matching Issue Log rows. Tell the user the full path of the screenshots folder, since a terminal can't display the images.
+- **HTML report:** write the figures with relative `src` paths as in the Step 4B template, then inline them so the file stays self-contained (`node inline-images.mjs portfolio-review-jane-smith.html`):
 
+```js
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+const file = process.argv[2];
+const html = readFileSync(file, 'utf8').replace(/src="([^"]+\.(jpe?g|png))"/g, (_, p, ext) =>
+  `src="data:image/${ext === 'png' ? 'png' : 'jpeg'};base64,` +
+  `${readFileSync(resolve(dirname(file), p)).toString('base64')}"`);
+writeFileSync(file, html);
+```
 
-\- \*\*Password-protected portfolio:\*\* Ask for credentials or a PDF export. Don't review without access to the actual content.
+Keep the screenshots folder next to the report so the user has the individual images too.
 
-\- \*\*Dribbble / Behance only:\*\* Note that shot-based platforms are not sufficient as a standalone portfolio for most mid+ roles — they show craft but not thinking. Flag this explicitly.
+### When screenshots can't be made
 
-\- \*\*Too many pieces (10+):\*\* Flag that curation is part of the craft. More is not better. Recommend narrowing to 3–5 strongest.
+- **Page won't render** (password, bot protection, login wall, blank JavaScript app): skip that figure, keep the text feedback, and tell the user which pages couldn't be captured and why. Never draw marks on a page you didn't actually render, and never invent a figure.
+- **Playwright can't be installed** (no Node, no network, install refused): deliver the text report and say that screenshots were skipped and why.
+- **PDF portfolios:** the live-page method doesn't apply. If the user still wants marked-up figures, render the relevant pages to images (e.g., with PyMuPDF), draw the boxes and labels with Pillow at positions read off the rendered page, and view every result before using it. If no renderer is available, say so and skip.
+- **Element can't be located** after two attempts: drop that mark rather than placing it by guesswork.
 
-\- \*\*Too few pieces (1):\*\* Flag the risk of a thin portfolio. Suggest adding a personal project or a case study of past work even if shipped internally.
+---
 
-\- \*\*No case studies at all:\*\* This is a 🔴 Critical issue for any role beyond entry-level. State it plainly.
+## Step 5 — Delivery Notes
 
-\- \*\*Non-English portfolio:\*\* Provide feedback in the language of the user, but evaluate the portfolio's copy in its original language.
+- **Be specific, not generic.** Every piece of feedback should reference something actually in the portfolio. Generic feedback ("add more context") is useless. Specific feedback ("the Fintech App case study ends after the final mockup with no mention of outcomes — add at minimum a qualitative result") is actionable.
 
-\- \*\*Student portfolio:\*\* Calibrate for junior level regardless of stated experience. Focus on potential signals, clarity of process, and trajectory.
+- **Prioritize ruthlessly.** A designer can't fix 30 things at once. The Priority Action Plan should feel achievable in 1–2 focused weeks.
+
+- **Respect the work.** Even when the portfolio needs significant work, lead with what's genuine — don't manufacture praise, but acknowledge real strengths.
+
+- **Name the level mismatch if it exists.** If a senior designer's portfolio reads as mid-level, say so clearly — it's the most useful thing you can tell them.
+
+- **Offer to go deeper.** After delivering the report, offer to dive deeper into any single section, help rewrite copy, or review an updated version.
+
+---
+
+## Edge Cases
+
+- **Password-protected portfolio:** Ask for credentials or a PDF export. Don't review without access to the actual content.
+
+- **Dribbble / Behance only:** Note that shot-based platforms are not sufficient as a standalone portfolio for most mid+ roles — they show craft but not thinking. Flag this explicitly.
+
+- **Too many pieces (10+):** Flag that curation is part of the craft. More is not better. Recommend narrowing to 3–5 strongest.
+
+- **Too few pieces (1):** Flag the risk of a thin portfolio. Suggest adding a personal project or a case study of past work even if shipped internally.
+
+- **No case studies at all:** This is a 🔴 Critical issue for any role beyond entry-level. State it plainly.
+
+- **Non-English portfolio:** Provide feedback in the language of the user, but evaluate the portfolio's copy in its original language.
+
+- **Student portfolio:** Calibrate for junior level regardless of stated experience. Focus on potential signals, clarity of process, and trajectory.
 
