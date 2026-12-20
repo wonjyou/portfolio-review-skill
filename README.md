@@ -40,6 +40,7 @@ The skill activates when someone:
 - **What's Working** — genuine strengths to preserve
 - **Hiring Manager Verdict** — candid debrief as if briefing a recruiter
 - **Optional HTML export** — self-contained file with styled layout, color-coded severity, and checklist rendering
+- **Optional annotated screenshots** — for URL portfolios, Claude opens each page in a headless browser (Playwright), marks the 🔴 Critical and 🟡 Major issues directly on the live page with numbered, severity-colored callouts that match the Issue Log, and embeds the figures in the report
 
 ## Example use cases
 

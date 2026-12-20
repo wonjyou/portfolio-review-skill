@@ -18,7 +18,9 @@ description: >
 
 &#x20; a structured annotated report covering copy, IA, positioning, skills, case studies,
 
-&#x20; CTAs, and the About section, with severity-coded issues and prioritized recommendations.
+&#x20; CTAs, and the About section, with severity-coded issues, prioritized recommendations,
+
+&#x20; and optional annotated screenshots of the live site that mark the major issues.
 
 \---
 
@@ -68,6 +70,13 @@ Before doing anything else, ask the user these two questions in a single message
 
 \*\*Question 3 — Output format:\*\*
 "Would you like the report exported as an HTML file you can save and share, or is inline text fine?"
+
+
+
+\*\*Question 4 — Annotated screenshots (URL portfolios only):\*\*
+"Would you like annotated screenshots of your live portfolio, with the major issues marked directly on the page? It adds a few minutes to the review."
+
+Skip this question for PDF-only input (see Step 4C for PDFs). If the user doesn't answer it, default to \*\*no screenshots\*\*. If their original message already asks for screenshots, visual markup, or "show me where", treat it as a yes.
 
 
 
@@ -134,6 +143,8 @@ WebFetch converts HTML to markdown and summarizes — it does not render JavaScr
 \- **Do not report CSS/template artifacts as designer choices.** Squarespace, Cargo, and Webflow all inject markup for features that may be disabled in the UI. An element in the HTML source does not mean it is visible on the rendered page.
 
 \- **When in doubt, flag it as unverified** rather than stating it as fact. Example: "The page source may include a store component — verify whether a cart icon is visible in the rendered navigation." This is safer than asserting something that turns out to be wrong.
+
+\- **If annotated screenshots were requested**, you will be opening the pages in a real browser anyway (Step 4C). Do it during ingestion too: look at the rendered homepage, each case study, and the About page, and use what you see to confirm or drop anything WebFetch reported. A rendered screenshot is ground truth; WebFetch output is not.
 
 
 
@@ -999,9 +1010,29 @@ candidate forward? Be direct.]
 
 | 1 | Copy | 🔴 Critical | \[Issue] | \[Fix] |
 
-| 2 | Case Studies | 🟡 Major | \[Issue] | \[Fix] |
+| 2 | Case Studies | 🟡 Major | \[Issue] (Fig. 1) | \[Fix] |
 
 | ... | | | | |
+
+
+
+\---
+
+
+
+\## Annotated Screenshots
+
+\[Include this section ONLY if the user asked for annotated screenshots. Otherwise omit it,
+and the "(Fig. N)" references in the Issue Log, entirely. See Step 4C.]
+
+\*\*Figure 1 — \[Page name] (\[URL path], \[desktop 1440px | mobile 390px])\*\*
+
+!\[Figure 1 — \[Page name] with issues #\[n], #\[n] marked](portfolio-review-\[designer-slug]-screenshots/fig-01-\[page-slug].jpg)
+
+\- \*\*#\[n] 🔴 \[Short label]\*\* — \[One line on what's marked and why it matters. The full fix is in the Issue Log.]
+\- \*\*#\[n] 🟡 \[Short label]\*\* — \[...]
+
+\[Repeat per figure.]
 
 
 
@@ -1643,6 +1674,14 @@ Use this template as the base, filling in all report content:
 
     .verdict-box p:last-child { margin-bottom: 0; }
 
+    /* Annotated screenshots (only when requested) */
+    .figure { margin: 1.5rem 0 2rem; border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+    .figure img { display: block; width: 100%; height: auto; }
+    .figure figcaption { padding: 0.75rem 1rem; background: #fafafa; font-size: 0.875rem; }
+    .figure figcaption strong { display: block; margin-bottom: 0.35rem; }
+    .figure figcaption ul { margin: 0; }
+    .fig-ref { font-size: 0.75rem; color: #666; white-space: nowrap; }
+
     /* Print */
 
     @media print {
@@ -1743,17 +1782,36 @@ Use this template as the base, filling in all report content:
 
             <td><span class="sev sev-critical">🔴 Critical</span></td>
 
-            <td>[Issue description]</td>
+            <td>[Issue description] <span class="fig-ref">(Fig. 1)</span></td>
 
             <td>[Specific fix]</td>
 
           </tr>
 
           <!-- Use sev-critical / sev-major / sev-minor on the span class as appropriate -->
+          <!-- Add the fig-ref span only when the issue appears in an annotated screenshot -->
 
         </tbody>
 
       </table>
+
+
+
+      <!-- ANNOTATED SCREENSHOTS: include only when requested (Step 4C); otherwise omit this whole block -->
+
+      <h2>Annotated Screenshots</h2>
+
+      <!-- Repeat per figure. src starts as a relative path; Step 4C inlines it as a data URI. -->
+      <figure class="figure">
+        <img src="portfolio-review-[designer-slug]-screenshots/fig-01-[page-slug].jpg" alt="Figure 1 — [Page name] with issues #[n], #[n] marked">
+        <figcaption>
+          <strong>Figure 1 — [Page name] ([URL path], [desktop 1440px | mobile 390px])</strong>
+          <ul>
+            <li><span class="sev sev-critical">#[n] 🔴</span> [Short label]: [one line on what's marked and why it matters]</li>
+            <li><span class="sev sev-major">#[n] 🟡</span> [Short label]: [...]</li>
+          </ul>
+        </figcaption>
+      </figure>
 
 
 
@@ -2045,7 +2103,182 @@ Use this template as the base, filling in all report content:
 
 
 
+If annotated screenshots were requested, run the image-inlining step from Step 4C on the HTML file before telling the user it's ready, so the file stays self-contained.
+
 After writing the file, tell the user the filename and where it was saved. Also deliver a brief inline summary so they can read the verdict without opening the file.
+
+
+
+\---
+
+
+
+\## Step 4C — Annotated Screenshots (if requested)
+
+Run this step only if the user said yes to Question 4 (or asked for screenshots in their own words). Do it after the Issue Log is final, because every mark on a screenshot carries its Issue Log number.
+
+The goal is to show, not tell: a hiring-manager reader should be able to glance at a figure and see exactly which headline, thumbnail, or missing link the feedback is about.
+
+
+
+\### What to annotate
+
+\- \*\*Only 🔴 Critical and 🟡 Major issues.\*\* Never annotate 🟢 Minor issues; the point is to make the major feedback impossible to miss.
+\- \*\*Only issues tied to something visible on a specific page\*\*: a headline, a hero, a thumbnail grid, a case study's opening, an outcome section, the nav, a contact link. Site-wide or abstract issues (overall positioning, level mismatch) stay text-only unless one element clearly embodies them.
+\- \*\*Absence issues\*\* ("no resume link", "no outcomes section"): mark the place where the thing should be (the nav, the end of the case study) with a \*\*dashed\*\* outline and a label starting with "Missing:". Skip it if there's no obvious location.
+\- \*\*Budget:\*\* 1–3 marks per figure, 3–6 figures per review, 8 at most. A figure with 6 marks is as unreadable as no figure.
+\- \*\*Labels:\*\* 5 words or fewer (e.g., "Generic headline", "Missing: outcomes", "Role unclear"). The explanation lives in the caption and the Issue Log, not on the image.
+\- \*\*Numbering:\*\* the number on a mark is the issue's Issue Log #. One issue can appear in more than one figure.
+\- \*\*Viewport:\*\* desktop at 1440px wide by default. Use mobile at 390px only for issues that are specific to mobile.
+\- \*\*Order:\*\* follow the visitor's path: homepage, then case studies in nav order, then About, then contact.
+
+
+
+\### How to capture and annotate
+
+Open each page in a real headless browser, draw the marks into the live page with JavaScript, and screenshot the marked region. Marks drawn into the DOM land exactly on the element, which guessing pixel coordinates on a flat image does not.
+
+\*\*1. Set up Playwright once\*\*, in a scratch or temp directory (not the user's project):
+
+```bash
+mkdir pr-shots && cd pr-shots
+npm init -y > /dev/null && npm i playwright && npx playwright install chromium
+```
+
+If a browser tool is already available that can run JavaScript in a page and screenshot an element (e.g., a Playwright or Chrome DevTools MCP server), you may use it instead with the same \`MARK\` function below.
+
+\*\*2. Write \`figures.json\`\*\* describing each figure. Locate each element with a CSS \`selector\`, or with \`text\` (a short, distinctive snippet of visible text; the script picks the smallest element that contains it). Use absolute \`out\` paths in a folder named \`portfolio-review-\[designer-slug]-screenshots/\` in the current working directory.
+
+```json
+[
+  {
+    "url": "https://janesmith.design/",
+    "out": "C:/path/to/cwd/portfolio-review-jane-smith-screenshots/fig-01-home.jpg",
+    "width": 1440,
+    "marks": [
+      { "n": 1, "sev": "critical", "label": "Generic headline", "text": "I love solving problems" },
+      { "n": 4, "sev": "major", "label": "Missing: resume link", "selector": "nav", "missing": true }
+    ]
+  }
+]
+```
+
+\*\*3. Write and run \`annotate.mjs\`\*\* (\`node annotate.mjs figures.json\`):
+
+```js
+import { chromium } from 'playwright';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+// Runs inside the page: draws severity-colored boxes, numbered badges and labels,
+// then adds a transparent #__pr_frame around all marks for the screenshot.
+const MARK = (marks) => {
+  const COLOR = { critical: '#dc2626', major: '#d97706' };
+  const find = (m) => {
+    if (m.selector) return document.querySelector(m.selector);
+    const t = (m.text || '').toLowerCase();
+    let best = null;
+    for (const el of document.body.querySelectorAll('*')) {
+      if (!el.getClientRects().length) continue;
+      if ((el.innerText || '').toLowerCase().includes(t) && (!best || best.contains(el))) best = el;
+    }
+    return best;
+  };
+  const add = (css, text) => {
+    const d = document.createElement('div');
+    d.className = '__pr_mark';
+    Object.assign(d.style, { position: 'absolute', zIndex: 2147483647, pointerEvents: 'none',
+      font: '700 13px/1.2 -apple-system, Segoe UI, Roboto, sans-serif', boxSizing: 'border-box' }, css);
+    if (text) d.textContent = text;
+    document.documentElement.appendChild(d);
+    return d;
+  };
+  const docW = document.documentElement.scrollWidth;
+  let top = Infinity, bottom = -Infinity;
+  const missing = [];
+  for (const m of marks) {
+    const el = find(m);
+    if (!el) { missing.push(m.n); continue; }
+    const r = el.getBoundingClientRect();
+    const x = Math.max(4, r.left + scrollX - 6), y = Math.max(4, r.top + scrollY - 6); // keep on-canvas
+    const w = Math.min(r.left + scrollX + r.width + 6, docW - 4) - x;
+    const h = r.top + scrollY + r.height + 6 - y;
+    const c = COLOR[m.sev] || COLOR.major;
+    add({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: '6px',
+      border: `3px ${m.missing ? 'dashed' : 'solid'} ${c}`, background: c + '14' });
+    const labelTop = y > 34 ? y - 30 : y + h + 6;
+    add({ left: x + 'px', top: labelTop + 'px', background: c, color: '#fff', padding: '5px 10px',
+      borderRadius: '999px', whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(0,0,0,.25)' },
+      `${m.n}  ${m.label}`);
+    top = Math.min(top, labelTop, y); bottom = Math.max(bottom, y + h, labelTop + 28);
+  }
+  if (top === Infinity) return { missing, framed: false };
+  const pad = 60, maxH = 1800;
+  const fTop = Math.max(0, top - pad);
+  add({ left: '0px', top: fTop + 'px', width: docW + 'px',
+    height: Math.min(bottom + pad - fTop, maxH) + 'px', background: 'transparent' }).id = '__pr_frame';
+  return { missing, framed: true, tooTall: bottom + pad - fTop > maxH };
+};
+
+const figs = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const browser = await chromium.launch();
+for (const f of figs) {
+  const w = f.width || 1440, mobile = w < 600;
+  const page = await browser.newPage({ viewport: { width: w, height: mobile ? 844 : 900 },
+    deviceScaleFactor: mobile ? 2 : 1 });
+  try {
+    await page.goto(f.url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+    await page.getByRole('button', { name: /\b(accept|agree|got it|allow all)\b/i }).first()
+      .click({ timeout: 1500 }).catch(() => {});                         // cookie banners
+    await page.evaluate(async () => {                                    // trigger lazy-loaded images
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        scrollTo(0, y); await new Promise((r) => setTimeout(r, 120));
+      }
+      scrollTo(0, 0);
+    });
+    await page.waitForTimeout(800);
+    const res = await page.evaluate(MARK, f.marks);
+    if (!res.framed) { console.log(`SKIPPED ${f.out}: no marks found (${res.missing})`); continue; }
+    mkdirSync(dirname(f.out), { recursive: true });
+    await page.locator('#__pr_frame').screenshot({ path: f.out, type: 'jpeg', quality: 82 });
+    console.log(`OK ${f.out}` + (res.missing.length ? ` (marks not found: ${res.missing})` : '')
+      + (res.tooTall ? ' (marks span too far: split into two figures)' : ''));
+  } catch (e) {
+    console.log(`FAILED ${f.out}: ${e.message}`);
+  } finally {
+    await page.close();
+  }
+}
+await browser.close();
+```
+
+\*\*4. Check every figure by viewing it\*\* (open the image with the Read tool). Confirm that the page actually rendered (not a blank page, a bot check, a password wall, or a cookie wall), that every mark sits on the element the issue is about, and that labels are legible and not covering the thing they point at. Fix the selector or text and re-run any figure that's wrong. A misplaced mark is worse than no mark: it tells the designer to fix the wrong thing.
+
+\*\*5. Put the figures in the report.\*\*
+
+\- \*\*Inline report:\*\* add the "Annotated Screenshots" section from the Step 4 template, linking each image by its relative path, and append "(Fig. N)" to the matching Issue Log rows. Tell the user the full path of the screenshots folder, since a terminal can't display the images.
+\- \*\*HTML report:\*\* write the figures with relative \`src\` paths as in the Step 4B template, then inline them so the file stays self-contained (\`node inline-images.mjs portfolio-review-jane-smith.html\`):
+
+```js
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+const file = process.argv[2];
+const html = readFileSync(file, 'utf8').replace(/src="([^"]+\.(jpe?g|png))"/g, (_, p, ext) =>
+  `src="data:image/${ext === 'png' ? 'png' : 'jpeg'};base64,` +
+  `${readFileSync(resolve(dirname(file), p)).toString('base64')}"`);
+writeFileSync(file, html);
+```
+
+Keep the screenshots folder next to the report so the user has the individual images too.
+
+
+
+\### When screenshots can't be made
+
+\- \*\*Page won't render\*\* (password, bot protection, login wall, blank JavaScript app): skip that figure, keep the text feedback, and tell the user which pages couldn't be captured and why. Never draw marks on a page you didn't actually render, and never invent a figure.
+\- \*\*Playwright can't be installed\*\* (no Node, no network, install refused): deliver the text report and say that screenshots were skipped and why.
+\- \*\*PDF portfolios:\*\* the live-page method doesn't apply. If the user still wants marked-up figures, render the relevant pages to images (e.g., with PyMuPDF), draw the boxes and labels with Pillow at positions read off the rendered page, and view every result before using it. If no renderer is available, say so and skip.
+\- \*\*Element can't be located\*\* after two attempts: drop that mark rather than placing it by guesswork.
 
 
 
